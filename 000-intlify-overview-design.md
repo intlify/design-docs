@@ -178,6 +178,27 @@ This is not `t()` renamed to `intent()`.
 - Providing general locale-aware routing, input parsing, collation, regional business rules, remote-content translation, or non-message media localization in the initial message-localization core.
 - Freezing every artifact schema and public API in this overview.
 
+## Expected Outcomes
+
+The architecture succeeds when:
+
+- **O1 — Natural source authoring:** a developer can add ordinary static UI text without creating a message key or editing locale catalogs.
+- **O2 — Explicit power when needed:** advanced, parameterized, reusable, or headless messages have a predictable MF2-based authoring path.
+- **O3 — Provider-neutral supply:** requested-locale messages can come from AI, MT, TMS, rules, or humans without changing compiler or execution specifications.
+- **O4 — Governed localization:** stored, selectable, and selected message states are distinct from Release-assembled, publication-admitted, deployment-activated, and execution-admitted Release states; every selected definition is validated, traceable, and approved according to pinned policy; every publication records the exact revocation view it checked; and later revocation remains traceable to affected publications without rewriting historical snapshots, publication records, or deployed Releases.
+- **O5 — Offline, artifact-driven delivery:** normal builds and production formatting work from pinned artifacts without Provider or TMS network access.
+- **O6 — Early, explainable failure:** every applicable statically knowable missing, stale, invalid, unapproved, unresolved, fallback-dependent, or unsupported state in the current build closure is diagnosed before Release Assembly completes with its dependency cause; Store-wide historical and unselected state is available through explicit audit, while publication-view changes, deployment corruption, mixed releases, and unchecked external calls fail explicitly at their earliest publication, activation, admission, or execution point.
+- **O7 — Finite delivery:** only reachable messages, requested locales, and required delivery units are emitted.
+- **O8 — Scoped locale state:** every target binds locale to an explicit application, request, task, scene, view tree, job, operation, or equivalent host-owned scope and never depends on process-global mutable locale state.
+- **O9 — Shared tooling semantics:** editors and AI-agent tools query the same semantics, evidence, and findings as the compiler.
+- **O10 — Source-first integrity:** reuse and compatibility work remains isolated from source-first interfaces and artifact specifications.
+- **O11 — Cross-platform meaning:** Web, mobile, and native targets use the same language-neutral semantic, value, function, shared-artifact, and logical execution specifications while target-specific output formats, bindings, locale-service adapters, and conforming physical engines may differ. Common execution invariants hold everywhere; exact locale-dependent results are reproducible under compatible pinned locale services, while platform-managed locale services permit only their declared variation and cannot weaken the render equivalence required of targets that hydrate together.
+- **O12 — Consistent releases:** generated bindings, locale outputs, manifests, specifications, and the runtime or native resource formats they need, for targets released together, are assembled into one Release and kept version-consistent during coupled execution, including any requirement that hydrated output be equivalent.
+- **O13 — Library composition:** application and transitive library Message Intents and references compose before the final application derives localization requirements, linking, and release policy.
+- **O14 — Incremental operation:** source, policy, locale, target, and dependency changes invalidate only affected work and are explainable through typed dependency edges.
+- **O15 — Proportionate execution footprint:** emitted localization data, locale services, functions, and execution components are proportional to reachable messages, requested locales, delivery units, and required target capabilities, with measurable size and execution costs.
+- **O16 — Bounded trust and authority:** untrusted inputs, credentials, candidate supply, approval, selection, publication, build, deployment, and execution remain in explicit least-authority boundaries with verifiable provenance and no implicit trust expansion.
+
 ## Product Design Principles
 
 ### Source-first is the authoring source of truth
@@ -724,6 +745,24 @@ Candidate supply, deterministic validation, approval or rejection, candidate sel
 
 Intlify consumes actor identity and authorization from the surrounding development, CI, TMS, or organizational system rather than becoming an identity provider. Store adapters enforce approval, selection, revocation, and publication authority; builds verify applicable evidence and decisions; and the production Localization Execution Layer receives neither credentials nor governance power.
 
+## Release Assembly and Deployment
+
+Each target exporter produces a complete, capability-admitted output set for one target. The build then assembles one immutable Release over its pinned inputs: the project configuration, the Store snapshot, the source messages, the selected definitions, the generated bindings, the target outputs, and the specifications they depend on. Targets whose outputs must stay consistent with each other, such as server and client output that hydrate together, are assembled into one Release; independently built applications may use separate Releases.
+
+The Release lifecycle has distinct operations with distinct owners:
+
+- **assembly**: the build creates the immutable Release;
+- **publication**: an authorized publisher makes the complete Release visible in a configured repository, together with an immutable record of what was published and which revocations were checked;
+- **deployment activation**: the host deployment system verifies the publication and activates the Release;
+- **execution admission**: the runtime, or an ahead-of-time packaging step, verifies compatibility and integrity before execution; and
+- **withdrawal, rollback, and garbage collection**: the host deployment system deactivates, replaces, and eventually removes Releases.
+
+Store publication and Release publication are each atomic within their own repository: readers observe either the complete previous state or the complete new one. Intlify does not require a distributed transaction across the Store, the build, artifact upload, Release publication, revocation, and deployment. A failure in a later step never rolls back or changes an already published Store snapshot.
+
+Handles, native references, manifests, and locale data from different Releases are never combined; runtime admission or checked package composition prevents it. Intlify does not own a project's CDN, application store, artifact repository, or deployment orchestrator. It provides publication integrations, immutable artifact naming, integrity data, compatibility admission, and the Release needed for a consistent rollout.
+
+A localization-only Release is possible when a target's generated code is unchanged: the build recomputes planning, linking, and admission for the changed locale data and assembles a new immutable Release. It never overwrites locale data inside an existing Release. Revocation is handled by publishing new evidence and a replacement Release, or by a withdrawal owned by the deployment system; offline or packaged clients cannot be revoked without an update.
+
 ## Developer, Editor, and AI-Agent Tooling
 
 The toolchain exposes structured facts instead of forcing every client to scrape diagnostics or understand every host grammar.
@@ -856,23 +895,7 @@ Localized candidates from a library are supply, not an additional Store. They be
 
 Package and Intent identity prevent collisions when several versions of a library coexist, and each library Intent keeps its own source locale. The final application admits supported specification versions and never silently rewrites incompatible semantics. The initial final-application compilation closes over a build-known, static application and library graph; admitting modules unknown at build time is a separate, later decision.
 
-## Release Assembly and Deployment
 
-Each target exporter produces a complete, capability-admitted output set for one target. The build then assembles one immutable Release over its pinned inputs: the project configuration, the Store snapshot, the source messages, the selected definitions, the generated bindings, the target outputs, and the specifications they depend on. Targets whose outputs must stay consistent with each other, such as server and client output that hydrate together, are assembled into one Release; independently built applications may use separate Releases.
-
-The Release lifecycle has distinct operations with distinct owners:
-
-- **assembly**: the build creates the immutable Release;
-- **publication**: an authorized publisher makes the complete Release visible in a configured repository, together with an immutable record of what was published and which revocations were checked;
-- **deployment activation**: the host deployment system verifies the publication and activates the Release;
-- **execution admission**: the runtime, or an ahead-of-time packaging step, verifies compatibility and integrity before execution; and
-- **withdrawal, rollback, and garbage collection**: the host deployment system deactivates, replaces, and eventually removes Releases.
-
-Store publication and Release publication are each atomic within their own repository: readers observe either the complete previous state or the complete new one. Intlify does not require a distributed transaction across the Store, the build, artifact upload, Release publication, revocation, and deployment. A failure in a later step never rolls back or changes an already published Store snapshot.
-
-Handles, native references, manifests, and locale data from different Releases are never combined; runtime admission or checked package composition prevents it. Intlify does not own a project's CDN, application store, artifact repository, or deployment orchestrator. It provides publication integrations, immutable artifact naming, integrity data, compatibility admission, and the Release needed for a consistent rollout.
-
-A localization-only Release is possible when a target's generated code is unchanged: the build recomputes planning, linking, and admission for the changed locale data and assembles a new immutable Release. It never overwrites locale data inside an existing Release. Revocation is handled by publishing new evidence and a replacement Release, or by a withdrawal owned by the deployment system; offline or packaged clients cannot be revoked without an update.
 
 ## Operations Kept Apart
 
@@ -928,24 +951,3 @@ Intlify makes localization failures early and actionable.
 Diagnostics explain not only what failed but which producer, Intent revision, locale requirement, candidate, policy or governance decision, dependency, fallback decision, target capability, snapshot, or Release caused it.
 
 Every problem knowable from the current source and library graph, the localization requirements, the pinned Store snapshot, the selected definitions, the selected targets, and the generated outputs blocks or is reported before Release Assembly completes, according to its configured severity. Store history outside that scope is available to explicit inspection and audit instead of becoming build noise. Problems that appear only later, such as a newer revocation, missing publication evidence, deployment corruption, mixed Release data, unavailable external artifacts, or unchecked external calls, fail or are reported at the earliest point where they can be detected. They never trigger hidden Provider access, implicit fallback, or silent semantic downgrade.
-
-## Expected Outcomes
-
-The architecture succeeds when:
-
-- **O1 — Natural source authoring:** a developer can add ordinary static UI text without creating a message key or editing locale catalogs.
-- **O2 — Explicit power when needed:** advanced, parameterized, reusable, or headless messages have a predictable MF2-based authoring path.
-- **O3 — Provider-neutral supply:** requested-locale messages can come from AI, MT, TMS, rules, or humans without changing compiler or execution specifications.
-- **O4 — Governed localization:** stored, selectable, and selected message states are distinct from Release-assembled, publication-admitted, deployment-activated, and execution-admitted Release states; every selected definition is validated, traceable, and approved according to pinned policy; every publication records the exact revocation view it checked; and later revocation remains traceable to affected publications without rewriting historical snapshots, publication records, or deployed Releases.
-- **O5 — Offline, artifact-driven delivery:** normal builds and production formatting work from pinned artifacts without Provider or TMS network access.
-- **O6 — Early, explainable failure:** every applicable statically knowable missing, stale, invalid, unapproved, unresolved, fallback-dependent, or unsupported state in the current build closure is diagnosed before Release Assembly completes with its dependency cause; Store-wide historical and unselected state is available through explicit audit, while publication-view changes, deployment corruption, mixed releases, and unchecked external calls fail explicitly at their earliest publication, activation, admission, or execution point.
-- **O7 — Finite delivery:** only reachable messages, requested locales, and required delivery units are emitted.
-- **O8 — Scoped locale state:** every target binds locale to an explicit application, request, task, scene, view tree, job, operation, or equivalent host-owned scope and never depends on process-global mutable locale state.
-- **O9 — Shared tooling semantics:** editors and AI-agent tools query the same semantics, evidence, and findings as the compiler.
-- **O10 — Source-first integrity:** reuse and compatibility work remains isolated from source-first interfaces and artifact specifications.
-- **O11 — Cross-platform meaning:** Web, mobile, and native targets use the same language-neutral semantic, value, function, shared-artifact, and logical execution specifications while target-specific output formats, bindings, locale-service adapters, and conforming physical engines may differ. Common execution invariants hold everywhere; exact locale-dependent results are reproducible under compatible pinned locale services, while platform-managed locale services permit only their declared variation and cannot weaken the render equivalence required of targets that hydrate together.
-- **O12 — Consistent releases:** generated bindings, locale outputs, manifests, specifications, and the runtime or native resource formats they need, for targets released together, are assembled into one Release and kept version-consistent during coupled execution, including any requirement that hydrated output be equivalent.
-- **O13 — Library composition:** application and transitive library Message Intents and references compose before the final application derives localization requirements, linking, and release policy.
-- **O14 — Incremental operation:** source, policy, locale, target, and dependency changes invalidate only affected work and are explainable through typed dependency edges.
-- **O15 — Proportionate execution footprint:** emitted localization data, locale services, functions, and execution components are proportional to reachable messages, requested locales, delivery units, and required target capabilities, with measurable size and execution costs.
-- **O16 — Bounded trust and authority:** untrusted inputs, credentials, candidate supply, approval, selection, publication, build, deployment, and execution remain in explicit least-authority boundaries with verifiable provenance and no implicit trust expansion.
