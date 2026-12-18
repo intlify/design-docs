@@ -201,93 +201,187 @@ The architecture succeeds when:
 
 ## Product Design Principles
 
-### Source-first is the authoring source of truth
+Intlify compiles application localization: developers write messages in application source, and a compiler turns them, together with validated localization, into target-specific code and immutable Releases. The principles below hold for every part of it.
 
-Application-owned UI and messages are authored in application source, either as ordinary UI text on a recognized surface or through an explicit source declaration. The Translation Store, generated locale data, and target-native resources are managed outputs or integration artifacts, not developer-maintained authoring inputs.
+Each principle has a name, a statement, a rationale, and implications. The key words MUST, MUST NOT, SHOULD, and MAY in a statement are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. The rest of this document uses ordinary language.
 
-### Automatic where provable, explicit where meaningful
+### P1. Source-first is the authoring source of truth
 
-A producer may automatically recognize compiler-owned or reliably known UI surfaces such as template text, static HTML text nodes, supported localizable attributes, or known DOM UI sinks.
+**Statement.** Application-owned UI text and messages MUST be authored in application source, either as ordinary UI text on a recognized surface or through an explicit source declaration. Developers MUST NOT be required to write message keys or to maintain locale catalogs by hand.
 
-When the producer cannot safely prove that a value is localizable or cannot follow its data flow, it reports a diagnostic. It does not silently translate every string or silently leave a known UI destination untranslated. Explicit `intent()`-like or `mf2`-like authoring makes the semantics unambiguous.
+**Rationale.** Message keys make application code describe storage locations rather than what the user reads, and hand-maintained catalogs accumulate stale, missing, and duplicated entries ([Authoring indirection](#authoring-indirection), [Catalog maintenance](#catalog-maintenance)).
 
-A known UI surface may also contain deliberately locale-neutral text such as a product name, command, protocol identifier, model number, source-code sample, or symbol. A host producer therefore supports an explicit, statically discoverable non-localizable marker. It never infers exclusion from spelling or content. Tooling retains the source evidence and exclusion reason so inspect, editor, and agent clients can explain why no Message Intent was created.
+**Implications.**
 
-### Static messages, dynamic values
+- The Translation Store, generated locale data, and target-native resources are managed outputs or integration artifacts, not developer-maintained authoring inputs.
+- Translations are still stored. What goes away is the hand-maintained catalog as the place where application messages are written.
 
-Message source remains statically discoverable. Runtime variation is expressed through typed parameters, MF2 declarations and selectors, or dynamic selection among statically declared messages.
+### P2. Automatic where provable, explicit where meaningful
 
-An arbitrary runtime-generated source message is not sent to a translation service as a hidden fallback.
+**Statement.** A producer MAY recognize UI text automatically only on surfaces that the compiler owns or that it reliably knows. When it cannot safely prove that a value is localizable, or cannot follow its data flow, it MUST report a diagnostic; it MUST NOT silently translate the value, and it MUST NOT silently leave a known UI destination untranslated. Text on a known UI surface MUST be excluded from localization only through an explicit, statically discoverable marker, never by inference from its spelling or content.
 
-### MF2 is the message language
+**Rationale.** Simple, statically understandable UI text needs neither a key nor an API ([Authoring indirection](#authoring-indirection)). Source discovery also has to be predictable: localization semantics cannot be inferred from every human-readable string in a general-purpose programming language, and a silent guess in either direction is discovered only when a particular locale and route execute ([Late failure](#late-failure)).
 
-Intlify owns discovery, host-language integration, synchronization, validation orchestration, linking, target generation, and runtime integration. MF2 owns message syntax and message semantics.
+**Implications.**
 
-The `ox-mf2` parser and semantic foundations are shared across compiler, formatter, linter, editor, agent, export, and runtime-preparation workflows.
+- Surfaces that a producer may recognize include template text, static HTML text nodes, supported localizable attributes, and known DOM UI sinks.
+- Explicit `intent()`-like or `mf2`-like authoring makes the semantics unambiguous where automatic recognition stops.
+- A known UI surface may contain deliberately locale-neutral text such as a product name, command, protocol identifier, model number, source-code sample, or symbol. A host producer therefore supports the explicit non-localizable marker.
+- Tooling retains the source evidence and the exclusion reason, so that inspect, editor, and agent clients can explain why no Message Intent was created.
 
-### Synchronize explicitly; build and execute from admitted artifacts
+### P3. Static messages, dynamic values
 
-Localization synchronization is the explicit network and credential boundary for Providers and TMS systems. It starts from the application's finite localization requirements and one pinned Translation Store snapshot, asks Providers only for the requirements that are missing, stale, or explicitly refreshed and whose requested locale differs from the source locale, validates what they return, and publishes technically valid candidates through an authorized Store transaction. Localization governance is a separate authority boundary: it approves, rejects, selects, supersedes, or revokes through its own authorized Store transaction.
+**Statement.** Message source MUST remain statically discoverable. Runtime variation MUST be expressed through typed parameters, MF2 declarations and selectors, or dynamic selection among statically declared messages. A source message generated at runtime MUST NOT be sent to a translation service as a hidden fallback.
 
-Release publication, deployment activation, and the delivery of target artifacts are networked too, but they use separate repositories, credentials, and least-authority integrations. A normal application build pins one immutable Store snapshot and verifies the evidence and decisions it needs without live Provider or TMS access and without governance authority. Production localization execution receives only the outputs of one immutable Release. It may fetch them through application-owned delivery infrastructure, but it never contacts a Provider or TMS while rendering.
+**Rationale.** Dynamic catalogs prevent the build from proving completeness or pruning unreachable localization data, so that a missing message is discovered only in production ([Late failure](#late-failure), [Delivery inefficiency](#delivery-inefficiency)). A finite, statically known set of messages can be checked and pruned before release.
 
-The localization requirements record every reachable Intent revision for every requested locale, independently of the Store. Whether a requirement is satisfied, approved, or selected is decided only by comparing the requirements with one exact Store snapshot. Message locale fallback does not erase direct demand. A requirement whose requested locale is the source locale stays in the requirements and creates no Provider work, and coverage policy decides whether a missing direct definition blocks a Release or remains visible localization debt while an approved fallback is used.
+**Implications.**
 
-### Providers propose; Intlify validates and policy approves
+- A finite selection expressed through an array, map, enum, switch, or equivalent host-language construct is admissible when a producer can enumerate every possible Message Intent. Requirement planning then includes every member that remains reachable.
+- When a producer cannot prove a finite set of identities, it reports a compile-time Finding and asks for static declarations or an explicit bounded reference.
 
-A Provider returns candidates. Being an AI model, a TMS, a machine-translation engine, or a human adapter gives it no authority to publish production artifacts.
+### P4. MF2 is the message language
 
-Validation of MF2, parameters, and integrity decides whether a candidate is technically valid and can be stored. A stored candidate is identified both by its message content and by its complete immutable envelope, which binds that content to its Intent revision, definition locale, required capabilities, and provenance. Policy evaluation and approval are separate governance evidence that names the exact content or candidate and the scope it covers. Only a candidate with the evidence that the pinned project policy requires can be selected. Synchronization may check targets early, but the target exporter makes the final capability decision.
+**Statement.** Message syntax and message semantics MUST be those of Unicode MessageFormat 2; Intlify MUST NOT define a message language of its own. The compiler, formatter, linter, editor, agent, export, and runtime-preparation workflows MUST share one parser and one semantic implementation.
 
-Validation produces evidence; policy defines which evidence is required; an authorized approval makes a candidate selectable. Linguistic, cultural, legal, and product judgment remains a human or organizational responsibility where policy requires it.
+**Rationale.** Tools that parse or infer message semantics independently drift apart ([Tool fragmentation](#tool-fragmentation)). One standard language with one shared implementation gives every tool the same syntax and the same meaning.
 
-Eligibility does not choose among several selectable candidates. Governance records an immutable selection that binds one Intent revision and candidate definition locale to one exact candidate within one versioned governance scope. Automatic policy or an authorized reviewer may make that selection; a Provider and the application build may not. The build verifies the selection in its pinned Store snapshot and uses it.
+**Implications.**
 
-### Language-neutral core, producer-specific authoring
+- Intlify owns discovery, host-language integration, synchronization, validation orchestration, linking, target generation, and runtime integration. MF2 owns message syntax and message semantics.
+- The shared implementation is `ox-mf2`: its parser and semantic foundations serve all of those workflows.
 
-Each host language and framework uses the authoring surface natural to it. Producers lower those surfaces into common artifacts defined by versioned specifications. The shared compiler does not need to understand OXC nodes, Vue template nodes, SwiftSyntax, Kotlin compiler trees, Rust macros, or C++ ASTs.
+### P5. Synchronize explicitly; build and execute from admitted artifacts
 
-### Target-specific generation
+**Statement.** Candidates MUST be obtained from Providers and TMS systems only through explicit localization synchronization. A normal application build MUST read only pinned inputs; it MUST NOT contact a Provider or TMS, and it MUST NOT change governance state. Production localization execution MUST use only the outputs of one immutable Release and MUST NOT contact a Provider or TMS.
 
-The same checked localization graph can generate Browser ESM, SSR modules, portable locale data, iOS resources, Android resources, baked native data, generated bindings, manifests, and source maps.
+**Rationale.** Calling an AI, machine-translation service, or TMS implicitly during each build makes output depend on network availability, credentials, provider revisions, model behavior, and unreviewed candidates, so that the build is no longer deterministic or reliably offline ([Uncontrolled automation](#uncontrolled-automation)).
 
-Target-native export is allowed only when it can preserve the required MF2 semantics or report an explicit capability failure. Every target implements the same logical Localization Execution Layer, but it may use the Intlify MF2 Runtime Core, a conforming language implementation, native bindings, or a capability-checked platform resource engine as its physical implementation.
+**Implications.**
 
-The logical layer specifies observable guarantees, not mandatory runtime machinery. A runtime-backed path may admit ABIs, load artifacts, resolve Message Handles, cache prepared messages, and evaluate MF2 dynamically. A target-native or ahead-of-time path may discharge compatibility admission, handle-to-resource resolution, and capability checks during export or packaging, then use generated code and platform resources without shipping an Intlify Runtime component.
+- Localization synchronization is the explicit network and credential boundary for Providers and TMS systems. It starts from the application's finite localization requirements and one pinned Translation Store snapshot, asks Providers only for the requirements that are missing, stale, or explicitly refreshed and whose requested locale differs from the source locale, validates what they return, and publishes technically valid candidates through an authorized Store transaction.
+- Localization governance is a separate authority boundary: it approves, rejects, selects, supersedes, or revokes through its own authorized Store transaction.
+- Release publication, deployment activation, and the delivery of target artifacts are networked too, but they use separate repositories, credentials, and least-authority integrations.
+- A normal application build pins one immutable Store snapshot and verifies the evidence and decisions it needs without live Provider or TMS access and without governance authority. It is deterministic for the same checked inputs, resolved configuration, tool versions, and artifact revisions.
+- A missing or stale localization emits a diagnostic that points to explicit synchronization; it does not trigger hidden remote generation.
+- Production localization execution may fetch the outputs of its Release through application-owned delivery infrastructure.
+- The localization requirements record every reachable Intent revision for every requested locale, independently of the Store. Whether a requirement is satisfied, approved, or selected is decided only by comparing the requirements with one exact Store snapshot.
+- Message locale fallback does not erase direct demand. A requirement whose requested locale is the source locale stays in the requirements and creates no Provider work, and coverage policy decides whether a missing direct definition blocks a Release or remains visible localization debt while an approved fallback is used.
 
-### Internal identity is generated, not eliminated
+### P6. Providers propose; Intlify validates and policy approves
 
-Stable identity is still required for translation history, provenance, caching, review, linking, and runtime lookup. Intlify generates and versions that identity instead of requiring application developers to invent and maintain message keys.
+**Statement.** A Provider MUST NOT approve, select, or publish; it only returns candidates. A candidate MUST pass validation of its MF2, parameters, and integrity before it is stored, and it MUST have the evidence that the pinned project policy requires before it can be selected. Validation MUST NOT approve or select its own result, and the application build MUST NOT make a selection.
 
-A production Intent identity is opaque and independent of source text, file path, and occurrence order. Compiler-managed identity metadata preserves that association across edits and moves without becoming a translation catalog. An Intent revision changes only when localization-relevant semantics change. Generated target code may lower the persistent identity to a compact, release-local Message Handle.
+**Rationale.** A candidate does not become fit for production merely because a service produced it; using it implicitly makes output depend on unreviewed candidates ([Uncontrolled automation](#uncontrolled-automation)). Linguistic, cultural, legal, and product judgment remains a human or organizational responsibility where policy requires it.
 
-When an Intent disappears from the active application or library graph, future requirements and outputs no longer include it, but its identity is not silently reassigned. Compiler-managed identity metadata retains a retired or tombstoned association until explicit retention policy permits cleanup. Reintroduction inherits history only through unambiguous or explicit reconciliation.
+**Implications.**
 
-### Immutable snapshots make publication explicit
+- Being an AI model, a TMS, a machine-translation engine, or a human adapter gives a Provider no authority to publish production artifacts.
+- A stored candidate is identified both by its message content and by its complete immutable envelope, which binds that content to its Intent revision, definition locale, required capabilities, and provenance.
+- Validation produces evidence; policy defines which evidence is required; an authorized approval makes a candidate selectable. Policy evaluation and approval are separate governance evidence that names the exact content or candidate and the scope it covers.
+- Eligibility does not choose among several selectable candidates. Governance records an immutable selection that binds one Intent revision and candidate definition locale to one exact candidate within one versioned governance scope. Automatic policy or an authorized reviewer may make that selection.
+- The build verifies the selection in its pinned Store snapshot and uses it.
+- Synchronization may check targets early, but the target exporter makes the final capability decision.
 
-Candidate acquisition, validation, approval, build, and deployment never change one live catalog in place. Store transactions publish complete immutable Translation Store snapshots. A Release is assembled as one immutable whole, and publishing it exposes it together with an immutable record of the publication. A failed synchronization, export, or publication leaves the previously visible Store or Release unchanged.
+### P7. Language-neutral core, producer-specific authoring
 
-Storing a candidate, making it selectable, selecting it, assembling a Release, publishing it, activating a deployment, and admitting it for execution are distinct states. A source message derived by the compiler has no competing candidates: once source-admission policy is satisfied, the Linker selects it deterministically.
+**Statement.** Shared compiler stages MUST NOT depend on the syntax trees or types of a host language or framework, or on the resource format of a target platform. Each host language and framework MAY use the authoring surface natural to it.
 
-History is not rewritten. A later override, supersession, review decision, or revocation publishes new immutable evidence or snapshots. Revocation invalidates the affected selection in later snapshots and blocks new publication of the affected content; it does not alter historical snapshots, assembled Releases, publication records, or deployed Releases. Removing revoked content from production requires a replacement Release or a withdrawal by the deployment system. A historical Store snapshot stays reproducible.
+**Rationale.** Intlify is meant for Web, server, mobile, native, and system-language applications, libraries, and CLIs. JavaScript, Vue, one bundler, or one UI framework is therefore not part of the shared core: a core that had to understand the syntax tree of one host could not serve the others.
 
-### Versioned specifications admit compatibility explicitly
+**Implications.**
 
-Every shared artifact declares its specification version, required capabilities, and integrity identity. Consumers admit only declared compatible versions and never infer unknown required semantics or silently downgrade them. Deterministic migration belongs to the toolchain, creates new immutable artifacts or snapshots, and preserves provenance; production execution admits only the versions fixed by its Release snapshot.
+- Producers lower host authoring surfaces into common artifacts defined by versioned specifications.
+- The shared compiler does not need to understand OXC nodes, Vue template nodes, SwiftSyntax, Kotlin compiler trees, Rust macros, or C++ ASTs.
 
-### One semantic foundation for people and agents
+### P8. Target-specific generation
 
-Editors and AI coding agents need more than source strings or TypeScript declarations. They should consume the same structured parser, semantic, artifact, finding, reference, and suggested-edit data as the compiler.
+**Statement.** Every target MUST provide the same logical execution guarantees, and it MAY use any physical implementation that conforms to them. A target-native export MUST either preserve the required MF2 semantics or report an explicit capability failure.
 
-LSP is one editor adapter over those services, not the core semantic protocol.
+**Rationale.** A runtime path that combines lookup, fallback, loading, parsing, and formatting makes static optimization and target-native output harder ([Runtime over-responsibility](#runtime-over-responsibility)). Intlify therefore supports Web, server, mobile, and native targets without requiring one physical execution engine everywhere, and each target ships only what it needs ([Delivery inefficiency](#delivery-inefficiency)).
 
-### Bounded, artifact-driven execution
+**Implications.**
 
-Message locale fallback, reachability, coverage, approval, selection, and target generation finish before target execution. The logical Localization Execution Layer preserves the deployment-selected Release whose execution compatibility has been admitted, selected definition, declared locale-service behavior, scoped locale state, safe output model, and failure semantics whether those guarantees are discharged statically, by a runtime, or by a conforming target-native engine.
+- The same checked localization graph can generate Browser ESM, SSR modules, portable locale data, iOS resources, Android resources, baked native data, generated bindings, manifests, and source maps.
+- Every target implements the same logical Localization Execution Layer, but it may use the Intlify MF2 Runtime Core, a conforming language implementation, native bindings, or a capability-checked platform resource engine as its physical implementation.
+- The logical layer specifies observable guarantees, not mandatory runtime machinery. A runtime-backed path may admit ABIs, load artifacts, resolve Message Handles, cache prepared messages, and evaluate MF2 dynamically. A target-native or ahead-of-time path may discharge compatibility admission, handle-to-resource resolution, and capability checks during export or packaging, then use generated code and platform resources without shipping an Intlify Runtime component.
 
-No Provider, TMS, hidden message fallback, or process-global mutable locale is required. Exact locale-service output is reproducible when a target pins its locale services; locale services managed by the platform may vary only within their declared range.
+### P9. Internal identity is generated, not eliminated
 
-Emitted localization data and execution components remain proportional to reachable messages, requested locales, delivery units, and required capabilities. Unused messages, locale data, functions, and runtime components are not shipped. Measurable budgets for artifact size, initialization, loading, formatting, and memory are set per target and checked by the implementation.
+**Statement.** Every Message Intent MUST have an opaque identity that the compiler issues and that is independent of source text, file path, and occurrence order. An identity MUST NOT be silently reassigned, and a reintroduced message MUST inherit the history of a retired identity only through unambiguous or explicit reconciliation. An Intent revision MUST change only when localization-relevant semantics change.
+
+**Rationale.** Stable identity is still required for translation history, provenance, caching, review, linking, and runtime lookup. Generating and versioning it removes the message keys that application developers had to invent and maintain ([Authoring indirection](#authoring-indirection), [Catalog maintenance](#catalog-maintenance)).
+
+**Implications.**
+
+- Compiler-managed identity metadata preserves the association between an identity and its message across edits and moves without becoming a translation catalog.
+- The same source text in two places is two Message Intents by default. Identity is never merged solely from matching text or inferred context.
+- Generated target code may lower the persistent identity to a compact, release-local Message Handle.
+- When an Intent disappears from the active application or library graph, future requirements and outputs no longer include it. Compiler-managed identity metadata retains a retired or tombstoned association until explicit retention policy permits cleanup.
+
+### P10. Immutable snapshots make publication explicit
+
+**Statement.** A Translation Store snapshot and a Release MUST be immutable, and each MUST be published atomically. A failed synchronization, export, or publication MUST leave the previously visible Store or Release unchanged. History MUST NOT be rewritten: a later override, supersession, review decision, or revocation MUST be published as new immutable evidence or a new snapshot.
+
+**Rationale.** Publication is explicit so that builds and target execution never observe a partial or mixed revision, and so that an earlier state stays reproducible and available for audit. A live catalog that candidate acquisition, validation, approval, build, and deployment change in place gives neither.
+
+**Implications.**
+
+- Candidate acquisition, validation, approval, build, and deployment never change one live catalog in place. Store transactions publish complete immutable Translation Store snapshots.
+- A Release is assembled as one immutable whole, and publishing it exposes it together with an immutable record of the publication.
+- Storing a candidate, making it selectable, selecting it, assembling a Release, publishing it, activating a deployment, and admitting it for execution are distinct states.
+- A source message derived by the compiler has no competing candidates: once source-admission policy is satisfied, the Linker selects it deterministically.
+- Revocation invalidates the affected selection in later snapshots and blocks new publication of the affected content; it does not alter historical snapshots, assembled Releases, publication records, or deployed Releases. Removing revoked content from production requires a replacement Release or a withdrawal by the deployment system.
+- A historical Store snapshot stays reproducible.
+
+### P11. Versioned specifications admit compatibility explicitly
+
+**Statement.** Every shared artifact MUST declare its specification version, required capabilities, and integrity identity. A consumer MUST admit only declared compatible versions; it MUST NOT infer unknown required semantics, and it MUST NOT silently downgrade them.
+
+**Rationale.** Artifacts cross the boundaries between producers, libraries, the Store, the build, targets, and execution, and several versions of one library can coexist. An incompatibility that a consumer infers around or silently downgrades is discovered only when a particular locale and route execute ([Late failure](#late-failure)); declared versions and capabilities make it an explicit failure at admission.
+
+**Implications.**
+
+- Deterministic migration belongs to the toolchain, creates new immutable artifacts or snapshots, and preserves provenance.
+- Production execution admits only the versions fixed by its Release.
+
+### P12. One semantic foundation for people and agents
+
+**Statement.** Editors and AI coding agents SHOULD consume the same structured parser, semantic, artifact, finding, reference, and suggested-edit data as the compiler. Host-specific tooling MUST NOT reimplement MF2 semantics independently.
+
+**Rationale.** Extractors, formatters, linters, editors, TMS clients, build plugins, and coding agents that parse or infer the same message semantics independently drift apart, because they share no parser, semantic model, artifact identity, or diagnostic specification ([Tool fragmentation](#tool-fragmentation)). Editors and AI coding agents need more than source strings or TypeScript declarations.
+
+**Implications.**
+
+- LSP is one editor adapter over those services, not the core semantic protocol.
+- Host-specific tooling projects the shared facts back to host syntax.
+
+### P13. Bounded, artifact-driven execution
+
+**Statement.** Message locale fallback, reachability, coverage, approval, selection, and target generation MUST finish before target execution. Execution MUST use only the outputs of one Release whose execution compatibility has been admitted. It MUST NOT contact a Provider or TMS, it MUST NOT search for the definition of another locale, and it MUST NOT depend on process-global mutable locale state.
+
+**Rationale.** A runtime path that combines mutable locale state, catalog lookup, key fallback, loading, parsing, formatting, and error policy makes request-safe server rendering, deterministic behavior, static optimization, and target-native output harder ([Runtime over-responsibility](#runtime-over-responsibility)). Dynamic catalogs also make applications ship more messages, locales, and resources than a runtime path can reach ([Delivery inefficiency](#delivery-inefficiency)).
+
+**Implications.**
+
+- The logical Localization Execution Layer preserves the deployment-selected Release whose execution compatibility has been admitted, the selected definition, the declared locale-service behavior, scoped locale state, the safe output model, and failure semantics, whether those guarantees are discharged statically, by a runtime, or by a conforming target-native engine.
+- Locale state is scoped: a browser application binds it to an application tree, and a server binds it to a request or task. The locale is passed, never looked up ([Localization Execution Model Summary](#localization-execution-model-summary)).
+- Exact locale-service output is reproducible when a target pins its locale services; locale services managed by the platform may vary only within their declared range.
+- Emitted localization data and execution components remain proportional to reachable messages, requested locales, delivery units, and required capabilities. Unused messages, locale data, functions, and runtime components are not shipped. Measurable budgets for artifact size, initialization, loading, formatting, and memory are set per target and checked by the implementation.
+
+### P14. Bounded trust and least authority
+
+**Statement.** Trust MUST NOT be inferred merely because data came from source control, a package, a configured Provider, a TMS, an AI agent, or a previously successful build. Each operation and integration MUST admit only the inputs and powers it needs. Source comments, external documents, TMS content, Provider output, imported localization data, and AI responses MUST be treated as untrusted data; they MUST NOT be executed or followed as instructions.
+
+**Rationale.** Localization data, credentials, and decisions cross package, project, Store, target, Release, and deployment boundaries. Unless trust and powers are granted explicitly, they expand silently across those boundaries ([Uncontrolled automation](#uncontrolled-automation)).
+
+**Implications.**
+
+- The resolved project configuration pins the applicable trust roots, actor and adapter identities, policy revisions, allowed provenance, signatures or integrity requirements, and resource limits. Trust delegation is explicit.
+- Producers can describe source but cannot approve localization; Providers can supply candidates but cannot select them; reviewers cannot publish unless separately authorized; builds can verify decisions but cannot invent them; runtimes can admit and execute one deployment-selected Release but cannot synchronize, approve, or deploy.
+- Credential boundaries are purpose-specific, and production execution artifacts hold no Provider, TMS, or governance credentials.
+- Localized MF2 can select only admitted functions and never supplies implementation code, and translated markup stays inert until an allowlisted target adapter projects it.
+- The details are in [Security, Trust, and Reproducibility](#security-trust-and-reproducibility) and [Operations Kept Apart](#operations-kept-apart).
 
 ## Terminology
 
