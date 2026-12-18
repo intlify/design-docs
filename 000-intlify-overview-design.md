@@ -303,6 +303,7 @@ Emitted localization data and execution components remain proportional to reacha
 | **Definition Locale** | Locale of the definition the Linker selected. It may differ from the requested locale and supplies the language context for MF2 evaluation. |
 | **Localization Execution Layer** | Logical responsibility that preserves release compatibility, selected-message and locale semantics, scoped locale state, safe output, and failure behavior. Export, packaging, a runtime, or a target-native engine may discharge it. |
 | **Localization Runtime** | One physical, target-facing implementation of the Localization Execution Layer. |
+| **Localizer** | Locale-bound object through which code reaches localized messages. Each Localizer belongs to one requested locale and one scope, such as an application tree, a request, or a task. |
 | **MF2 Runtime Core** | Language-neutral physical evaluator for one already selected, checked MF2 message; a conforming target-native engine may fulfill the same role. |
 | **Finding** | Structured diagnostic or informational result with a stable code, severity, evidence, dependency cause, affected entities, and an optional suggested action. |
 | **Dependency Edge** | Typed relation that explains why a change to source, policy, an artifact, a selection, a target, a delivery unit, or a Release affects downstream work. |
@@ -809,6 +810,8 @@ Required invariants are:
 - ahead-of-time paths may satisfy compatibility, reference resolution, and release consistency through exporter and package admission without shipping an Intlify Runtime.
 
 The application, framework, HTTP layer, or platform obtains user or request locale preferences. It may select a supported requested locale directly or pass those preferences to optional Intlify locale negotiation. Negotiation chooses one requested locale before formatting; it is independent of the source locale, the Linker-selected definition locale, and message locale fallback policy.
+
+The locale is passed, never looked up. The code that creates a Localizer for a scope, such as an application's entry point, a framework integration, or a server's request handler, is the only code that hands it on. Nothing reads a current locale from a global or module-level variable. When modules that use localized messages import one another, the build arranges for each of them to use the Localizer of the scope that uses it, so two Localizers in one process never share locale state. A framework integration wraps this entry with its own mechanism, such as dependency injection, a component context, or a server request, without changing what generated code may assume.
 
 A Release maps each requested locale, target, and delivery unit to the exact artifacts it needs. Once a locale is selected, generated bindings and Message Handles identify the required delivery units, and execution loads or reuses only their artifacts. One requested locale may therefore use several feature, route, shared, or fallback artifacts; execution is not defined as loading one monolithic locale artifact. Ahead-of-time paths encode the same bindings into generated code, native resource identifiers, data sections, or package metadata. In either path, each selected definition keeps its definition locale for language-sensitive evaluation, and production execution never searches another locale's definition.
 
