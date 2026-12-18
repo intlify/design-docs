@@ -121,7 +121,7 @@ A localizable message is not primarily a developer-authored storage key. It is a
 - locale, policy, glossary, review, and delivery requirements; and
 - references from application or library code.
 
-The toolchain resolves user-facing configuration into one language-neutral project profile and turns reachable requirements and admitted source-locale or localized message definitions into target-specific application code and immutable Store and Release snapshots. Host-language values are lowered through a shared parameter and value specification before a conforming localization execution layer evaluates the selected message.
+The toolchain resolves user-facing configuration into one language-neutral project configuration and turns reachable requirements and admitted source-locale or localized message definitions into target-specific application code, immutable Store snapshots, and immutable Releases. Host-language values are lowered through a shared parameter and value specification before a conforming localization execution layer evaluates the selected message.
 
 This changes where responsibilities live:
 
@@ -398,7 +398,7 @@ It includes:
 - `ox-mf2` parsing and parser-owned semantic validation;
 - formatter and linter behavior;
 - Message Intent, Message Reference, and localized-artifact admission;
-- project-profile resolution plus parameter, selector, and portable-value specification derivation;
+- resolution of the project configuration plus parameter, selector, and portable-value specification derivation;
 - stable identity and revision rules;
 - dependency-digest tracking and typed invalidation reasons;
 - the common Finding envelope, typed dependency causes, deterministic ordering, and source evidence;
@@ -408,9 +408,9 @@ It includes:
 
 Host-specific tooling projects these facts back to host syntax. It must not reimplement MF2 semantics independently.
 
-Policy is not one monolithic engine. The resolved project profile pins versioned policy inputs, and the authoritative stage evaluates the applicable subset:
+Policy is not one monolithic engine. The resolved project configuration pins versioned policy inputs, and the authoritative stage evaluates the applicable subset:
 
-- locale negotiation, message locale fallback, coverage, and delivery policies are resolved by the project-profile and planning specifications and applied by the Linker or execution integration as appropriate;
+- locale negotiation, message locale fallback, coverage, and delivery policies are resolved from the project configuration during planning and applied by the Linker or execution integration as appropriate;
 - Provider routing, refresh, and glossary inputs are applied by synchronization;
 - approval, selection, revocation, actor authority, provenance, and trust policy are applied by governance and Store publication;
 - target capability and resource-limit policy are applied authoritatively by export and execution admission; and
@@ -905,7 +905,7 @@ What is fixed is the separation among explicit synchronization, governance, dete
 
 ## Security, Trust, and Reproducibility
 
-Intlify uses bounded trust and least authority. Trust is never inferred merely because data came from source control, a package, a configured Provider, a TMS, an AI agent, or a previously successful build. The resolved project profile pins the applicable trust roots, actor and adapter identities, policy revisions, allowed provenance, signatures or integrity requirements, and resource limits. Trust delegation is explicit and cannot silently expand across package, project, Store, target, Release, or deployment boundaries.
+Intlify uses bounded trust and least authority. Trust is never inferred merely because data came from source control, a package, a configured Provider, a TMS, an AI agent, or a previously successful build. The resolved project configuration pins the applicable trust roots, actor and adapter identities, policy revisions, allowed provenance, signatures or integrity requirements, and resource limits. Trust delegation is explicit and cannot silently expand across package, project, Store, target, Release, or deployment boundaries.
 
 Each operation and integration admits only the inputs and powers it needs. Producers can describe source but cannot approve localization; Providers can supply candidates but cannot select them; reviewers cannot publish unless separately authorized; builds can verify decisions but cannot invent them; Runtimes can execution-admit and execute one deployment-selected Release but cannot synchronize, approve, or deploy.
 
