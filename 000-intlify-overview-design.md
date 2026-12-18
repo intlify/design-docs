@@ -66,8 +66,8 @@ application-owned source messages
   -> technically valid localized candidates and governance decisions
   -> reachability, requested-locale, message-locale-fallback, and delivery linking
   -> generated application bindings and requested-locale artifacts
-  -> validated ReleaseSnapshot
-  -> release-bound, locale-scoped target execution with reproducibility defined by the selected Locale Service Profile
+  -> validated, immutable Release
+  -> release-bound, locale-scoped target execution with the reproducibility its locale services declare
 ```
 
 The resulting system keeps translation generation and remote services out of production rendering while removing hand-maintained keys and catalogs from the normal source-first application workflow. Target execution remains driven by admitted artifacts even when the physical engine is implemented through a platform-native service.
@@ -154,7 +154,7 @@ This is not `t()` renamed to `intent()`.
 - Integrate AI, MT, TMS, rule-based, and human localization through provider-neutral interfaces and specifications.
 - Separate remote synchronization from deterministic, offline-capable application builds.
 - Validate syntax, parameters, policy, provenance, approval, coverage, message locale fallback, reachability, and target capability before publication.
-- Publish each Translation Store snapshot atomically, and stage exact Release artifacts before exposing their manifest and `ReleasePublicationRecord` atomically within the configured Release repository, so builds and target execution never observe partial or mixed revisions.
+- Publish each Translation Store snapshot atomically, and publish each Release atomically within its repository, so that builds and target execution never observe partial or mixed revisions.
 - Make invalidation content-addressed, incremental, and explainable instead of rerunning all localization work after every edit.
 - Generate only the messages, locale data, functions, and execution components required by the final application, its delivery units, and admitted target capabilities.
 - For each reachable Message Intent revision and requested locale, emit exactly one admitted definition or report a blocking failure; target-specific wording is represented as a distinct Intent rather than an implicit target variant.
@@ -182,7 +182,7 @@ This is not `t()` renamed to `intent()`.
 
 ### Source-first is the authoring source of truth
 
-Application-owned UI and messages are authored in application source, either as ordinary UI text on a recognized surface or through an explicit source declaration. The Translation Store, Locale Capsules, and target-native resources are managed outputs or integration artifacts, not developer-maintained authoring inputs.
+Application-owned UI and messages are authored in application source, either as ordinary UI text on a recognized surface or through an explicit source declaration. The Translation Store, generated locale data, and target-native resources are managed outputs or integration artifacts, not developer-maintained authoring inputs.
 
 ### Automatic where provable, explicit where meaningful
 
@@ -228,7 +228,7 @@ Each host language and framework uses the authoring surface natural to it. Produ
 
 ### Target-specific generation
 
-The same checked localization graph can generate Browser ESM, SSR modules, Locale Capsules, iOS resources, Android resources, baked native data, generated bindings, manifests, and source maps.
+The same checked localization graph can generate Browser ESM, SSR modules, portable locale data, iOS resources, Android resources, baked native data, generated bindings, manifests, and source maps.
 
 Target-native export is allowed only when it can preserve the required MF2 semantics or report an explicit capability failure. Every target implements the same logical Localization Execution Layer, but it may use the Intlify MF2 Runtime Core, a conforming language implementation, native bindings, or a capability-checked platform resource engine as its physical implementation.
 
@@ -238,7 +238,7 @@ The logical layer specifies observable guarantees, not mandatory runtime machine
 
 Stable identity is still required for translation history, provenance, caching, review, linking, and runtime lookup. Intlify generates and versions that identity instead of requiring application developers to invent and maintain message keys.
 
-A production `MessageIntentId` is opaque and independent of source text, file path, and occurrence order. Compiler-managed identity metadata, such as an `intent.lock`, preserves that association across edits and moves without becoming a translation catalog. An `IntentRevision` changes only when localization-relevant semantics change. Generated target code may lower the persistent identity to a compact, release-local Message Handle.
+A production Intent identity is opaque and independent of source text, file path, and occurrence order. Compiler-managed identity metadata preserves that association across edits and moves without becoming a translation catalog. An Intent revision changes only when localization-relevant semantics change. Generated target code may lower the persistent identity to a compact, release-local Message Handle.
 
 When an Intent disappears from the active application or library graph, future requirements and outputs no longer include it, but its identity is not silently reassigned. Compiler-managed identity metadata retains a retired or tombstoned association until explicit retention policy permits cleanup. Reintroduction inherits history only through unambiguous or explicit reconciliation.
 
@@ -264,7 +264,7 @@ LSP is one editor adapter over those services, not the core semantic protocol.
 
 Message locale fallback, reachability, coverage, approval, selection, and target generation finish before target execution. The logical Localization Execution Layer preserves the deployment-selected Release whose execution compatibility has been admitted, selected definition, declared locale-service behavior, scoped locale state, safe output model, and failure semantics whether those guarantees are discharged statically, by a runtime, or by a conforming target-native engine.
 
-No Provider, TMS, hidden message fallback, or process-global mutable locale is required. Exact locale-service output is reproducible under a pinned Locale Service Profile; a platform-managed profile permits only its explicitly declared locale-dependent variation.
+No Provider, TMS, hidden message fallback, or process-global mutable locale is required. Exact locale-service output is reproducible when a target pins its locale services; locale services managed by the platform may vary only within their declared range.
 
 Emitted localization data and execution components remain proportional to reachable messages, requested locales, delivery units, and required capabilities. Unused messages, locale data, functions, and runtime components are not shipped. Measurable budgets for artifact size, initialization, loading, formatting, and memory are set per target and checked by the implementation.
 
@@ -273,61 +273,39 @@ Emitted localization data and execution components remain proportional to reacha
 | Term | Meaning |
 | --- | --- |
 | **Intlify** | A composable, compiler-based localization toolchain with conforming execution integrations spanning authoring, synchronization, validation, linking, target generation, and localized execution. |
-| **Locale Compiler** | The compiler-based toolchain that converts checked application localization requirements and their admitted source-locale or localized definitions into generated application bindings, requested-locale outputs, and an immutable Release Snapshot. It is a pipeline, not one parser-sized component. |
+| **Locale Compiler** | The whole static pipeline that turns checked application localization requirements and admitted source-locale or localized definitions into generated application bindings, requested-locale outputs, and an immutable Release. It is a pipeline, not one parser-sized component. |
 | **Authoring Surface** | Host-language or framework syntax through which a developer expresses localizable UI or message semantics. |
-| **Intent Frontend / Producer** | Host-specific analyzer that recognizes authoring surfaces and emits language-neutral message and reference artifacts. |
-| **Host Lowering Backend** | Host-specific transformer that applies a compiler-decided source-lowering plan to an AST, template, macro expansion, bytecode, or equivalent host representation and emits applicable source maps. It may share a package with a Producer while retaining a separate logical responsibility. |
-| **Message Intent** | A statically discoverable communication requirement: source MF2, parameters, selectors, meaning or usage evidence, constraints, identity, and revision. |
-| **MessageIntentId** | Compiler-managed opaque persistent identity independent of source text, file path, occurrence order, and release-local runtime identity. |
-| **IntentRevision** | Exact revision of localization-relevant semantics such as source MF2, parameters, selectors, explicit context, usage, and constraints. |
+| **Producer** | Host-specific analyzer that recognizes authoring surfaces and emits language-neutral message and reference artifacts. |
+| **Host Lowering Backend** | Host-specific transformer that applies compiler-decided lowering to host source, templates, or equivalent representations and emits source maps. It may share a package with a Producer while keeping a separate responsibility. |
+| **Message Intent** | A statically discoverable communication requirement: source MF2, parameters, selectors, usage and context evidence, constraints, identity, and revision. |
+| **Intent identity** | Compiler-managed, opaque, persistent identity of a Message Intent, independent of source text, file path, occurrence order, and release-local runtime identity. |
+| **Intent revision** | Exact revision of the localization-relevant semantics of a Message Intent, such as its source MF2, parameters, selectors, usage, explicit context, and constraints. |
 | **Message Reference** | Evidence that application or library code may use a message in a scope and delivery unit. |
-| **Library Manifest** | Versioned language-neutral package artifact containing package identity, source-first Intents, references, source definitions, exported entries, and declared needs for direct final-application graph composition. Optional localized candidates are supply inputs and require explicit application import and governance. |
-| **Localization Project Profile** | Language-neutral, resolved project configuration consumed by shared compiler stages. It identifies the Selection Scope, project requested-locale set, Target Profiles, and one or more Deployment Compatibility Groups and references locale negotiation, message locale fallback, coverage, Provider-routing, approval, Glossary Set, delivery, trust, and resource-limit policies by explicit revision. |
-| **Selection Scope** | Opaque, versioned governance namespace in which at most one Selection Decision is active for an Intent revision and definition locale. It is not a Target Profile, runtime platform, requested locale, or Deployment Compatibility Group, and no relationship to those dimensions may be inferred from its identifier. |
-| **Glossary Set** | Versioned terminology constraints used as Provider context and, where machine-checkable, deterministic validation input. |
-| **Delivery Unit** | Smallest route-, feature-, module-, or target-defined unit independently placed, loaded, and pruned by linking and target generation. |
-| **Localization Requirement Plan** | Deterministic, Store-independent finite set of every reachable Intent revision × requested-locale requirement for one compiler transaction and one Deployment Compatibility Group, including target and delivery applicability, coverage mode, and its source-equal fulfillment path. It does not record current source admission or localized-artifact satisfaction and does not select the final definition locale; those are resolved against an exact Translation Store snapshot and applicable source evidence. A source-equal requirement remains in the plan and creates no Provider work even when separate source approval is required. |
-| **Localization Provider** | Adapter that returns requested-locale candidates from AI, MT, TMS, rules, or human-authored sources. |
-| **Localization Sync** | Explicit workflow that compares one or more compatible, group-scoped Requirement Plans from the same project and Selection Scope with one pinned base Store snapshot, derives finite missing, stale, or refreshed non-source-equal Provider work, obtains candidates through Providers or TMS systems, validates them, and stages technically valid artifacts for authorized Store publication. It may deduplicate equivalent demand without merging the plans or their Release authority, and may orchestrate automatic governance only when its actor independently holds each required power. |
-| **Localization Governance** | Explicit workflow that reviews compiler-derived source artifacts and technically valid localized candidates and publishes immutable `ApprovalRecord`, `RejectionRecord`, `SelectionDecision`, supersession, or `RevocationRecord` evidence through an authorized Store transaction. It may be exposed through a CLI, API, CI policy actor, TMS review interface, or another authenticated integration. |
-| **Source-Locale Message Artifact** | Compiler-derived source-locale message for an exact Intent revision. It is regenerated from application or library source rather than synchronized through a Provider, and has content and complete-artifact identities distinct from its source payload location. |
-| **Localized Message Artifact** | Immutable localized MF2 candidate bound to one exact Intent revision and definition locale. It carries canonical message content, parameter specification, required capabilities, and a reference to immutable provenance evidence; its complete envelope has an `ArtifactDigest` distinct from its `ContentDigest`. Multiple candidate artifacts may exist for the same Intent revision and definition locale. |
-| **Content Digest (`ContentDigest`)** | Identity of canonical message content used for change detection, comparison, and policy-controlled review reuse. It does not by itself identify the candidate's Intent, locale, capabilities, or provenance. |
-| **Artifact Digest (`ArtifactDigest`)** | Identity of one complete immutable source or localized message-artifact envelope, binding its `ContentDigest`, Intent revision, definition locale, parameter and capability specifications, and applicable provenance-evidence reference. Store selection and Release binding name this identity. |
-| **Governance Evidence** | Independently identified immutable approval, rejection, selection, supersession, or revocation evidence. Each item names its target identity, policy and actor scope, and applicable provenance conditions rather than relying on a bare content digest. |
-| **Review Decision** | Conceptual umbrella for an authorized review outcome represented by an `ApprovalRecord` or `RejectionRecord`. It does not require one shared public artifact type. |
-| **Approval Record** | Positive Governance Evidence that approves an exact source or localized artifact, or permits content-level review reuse within an explicit Intent, locale, policy, and provenance scope. Project policy decides which scope is admissible. |
-| **Rejection Record** | Negative Governance Evidence that records why an exact source or localized artifact was rejected within an explicit policy and actor scope. It is immutable and does not mutate or delete the rejected payload. |
-| **Revocation Record** | Governance Evidence that makes a named artifact or evidence item ineligible within an explicit scope without deleting its content or rewriting historical snapshots. |
-| **Selection Decision** | Immutable Governance Evidence in one Store snapshot that binds a Selection Scope, Intent revision, and candidate definition locale to one exact selectable Localized Message Artifact `ArtifactDigest`. At most one decision is active for that triple in a snapshot. |
-| **Translation Store** | Logical storage and query system for localized artifacts and decision evidence. It may be local, remote, TMS-backed, or hybrid. |
-| **Translation Store Snapshot** | Atomically published immutable view of technically valid localized candidates, applicable evidence, and Selection Decisions. Evidence in the snapshot may also refer by `ArtifactDigest` to compiler-derived source artifacts stored outside the Translation Store. |
-| **Stored / Selectable / Selected** | Message-artifact lifecycle: a localized candidate is present as a technically valid Store artifact; becomes eligible under pinned policy and approval evidence; and is named by `ArtifactDigest` in the active scoped Selection Decision. A compiler-derived source artifact bypasses `stored`, becomes selectable through source-admission policy, and is selected deterministically by the Linker rather than by a governance Selection Decision. |
-| **Release-assembled / Publication-admitted / Deployment-activated / Execution-admitted** | Release lifecycle: Release Assembly creates an immutable `ReleaseSnapshot`; it becomes publication-admitted for one destination and exact revocation view when an authorized transaction creates a `ReleasePublicationRecord`; the host deployment system activates a compatible Release reference; and compatibility and integrity are admitted before execution, either dynamically at runtime load or statically during ahead-of-time export, packaging, or application admission. |
-| **Message Linker** | Language-neutral tool that resolves references, message locale fallback, coverage, reachability, and delivery placement before export. |
-| **Message Bundle Plan** | Deterministic Linker output for one compiler transaction and Deployment Compatibility Group that records exactly one admitted source or localized definition/artifact for each required Intent revision × requested locale, including its definition locale and evidence identities, then records the Delivery Units in which that selection is placed. |
-| **Capability** | Named and versioned semantic, representation, function, locale-service, resource, or execution feature required or provided by an artifact, Target Profile, or physical execution path. |
-| **Capability Admission** | Deterministic verification that a target output or execution path satisfies every required Capability without silent downgrade. |
-| **Target Profile** | Versioned deployment-target requirements including its supported requested-locale subset, optional target-specific default-requested-locale override, semantic specification, applicable Runtime ABI or native resource profile, locale-service profile, supported capabilities, and output model. |
-| **Locale Negotiation Profile** | Versioned rules for choosing one supported requested locale from application-supplied preferences. It is separate from message locale fallback. |
-| **Locale Service Profile** | Versioned identity, capability set, allowed variation envelope, and reproducibility class of the locale-data and formatting services used by one target execution path. A pinned profile fixes exact implementation and data revisions; a platform-managed profile fixes a compatible service envelope even when the platform does not expose exact data revisions. |
-| **Target Exporter** | Generator that turns checked link results into target-specific code, manifests, locale assets, and native resources. |
-| **Source Lowering Plan** | Conceptual checked mapping from host source occurrences to target handles, generated functions, native references, or direct code. A Host Lowering Backend applies it without exposing host AST types to the shared compiler. |
-| **Message Handle** | Compiler-generated checked identity retained by a runtime-backed target for compatible lookup. An ahead-of-time target may erase it into a native resource reference or generated direct code. |
-| **Source Locale** | Locale in which one Message Intent's source message is authored. A project default applies only when the Intent does not declare one; libraries retain their own source locales. |
-| **Requested Locale** | Supported locale selected for a user or operation and used as a semantic dimension for requirement planning, coverage, definition selection, and target-artifact partitioning. It does not imply one emitted artifact per locale. |
-| **Default Requested Locale** | Project-level locale selected when negotiation cannot match application-supplied preferences unless a Target Profile provides an override. It is independent of the default source locale. |
-| **Effective Default Requested Locale** | The project default or Target Profile override resolved for one Target Profile. Exactly one must belong to that target's supported requested-locale subset. Hydration-coupled targets must resolve compatible effective defaults and negotiation results. |
-| **Fallback Locale** | Locale considered by the Message Linker when the requested locale has no eligible definition. Runtime does not search this chain. |
-| **Definition Locale** | Locale of the message definition selected by the Linker. It may differ from the requested locale and supplies the language context for MF2 evaluation. |
-| **Deployment Compatibility Group** | Set of Target Profile output sets that must be generated and assembled under one Release compatibility boundary and kept version-consistent during coupled execution. It declares cross-target requirements such as hydration render equivalence but does not require simultaneous physical activation or a distributed transaction. |
-| **Release Snapshot** | Immutable localization release manifest binding one Deployment Compatibility Group of generated bindings and one or more Target Profile output sets to their exact project, Store, source-message, bundle-plan, manifest, specification, and applicable Runtime ABI or native resource-profile identities. |
-| **Release Publication Record** | Immutable evidence of one successful publication transaction that binds a `ReleaseSnapshot` identity to a destination namespace, exact authorized revocation-view identity, publication-policy revision, publisher actor, an applicable repository publication identity such as a commit or manifest pointer, and its own integrity or signature. It records publication facts, not mutable deployment activation state. |
-| **Localization Execution Layer** | Logical cross-phase responsibility that preserves release compatibility, selected-message and locale semantics, scoped locale state, safe output, and failure behavior. Export, packaging, a runtime, or a target-native engine may discharge its guarantees. |
-| **Localization Runtime** | One physical target-facing implementation of the Localization Execution Layer. |
-| **MF2 Runtime Core** | Language-neutral physical evaluator for one already selected, checked MF2 message; a conforming target-native engine may fulfill the same semantic role. |
-| **Finding** | Structured diagnostic or informational result with stable code, severity, evidence, typed dependency cause, affected entities, and an optional suggested action or edit. |
-| **Dependency Edge** | Typed relation that explains why a source, policy, artifact, selection, target, delivery unit, or Release change invalidates or affects downstream work. |
+| **Localization requirements** | The finite set of every reachable Intent revision × requested locale for one build, with its coverage mode. It is independent of the Translation Store. |
+| **Localization Provider** | Adapter that returns requested-locale candidates from AI, machine translation, a TMS, rules, or human authors. |
+| **Localization Sync** | Explicit workflow that compares localization requirements with one pinned Store snapshot, obtains candidates for the missing, stale, or refreshed requirements through Providers, validates them, and stores technically valid candidates through an authorized transaction. |
+| **Localization Governance** | Explicit workflow that reviews source messages and candidates and records approval, rejection, selection, supersession, or revocation as immutable evidence through an authorized Store transaction. |
+| **Candidate** | Immutable localized MF2 message bound to one Intent revision and definition locale, with its required capabilities and provenance. Several candidates may exist for the same Intent revision and locale. |
+| **Translation Store** | Logical storage of candidates and governance evidence. It may be local, remote, TMS-backed, or hybrid. A Store snapshot is an atomically published, immutable view of it. |
+| **Stored, selectable, selected** | The states of a candidate: present in the Store as technically valid; eligible under the pinned policy and evidence; and chosen by the active selection. A compiler-derived source message becomes selectable through source-admission policy and is chosen by the Linker. |
+| **Message Linker** | Language-neutral tool that resolves references, message locale fallback, coverage, reachability, and delivery placement, and records exactly one admitted definition for each required Intent revision × requested locale. |
+| **Delivery Unit** | Smallest route-, feature-, module-, or target-defined unit that linking and target generation place, load, and prune independently. |
+| **Target** | A deployment target, with the requested locales it supports, its output model, its locale services, and the capabilities it provides. |
+| **Capability** | Named and versioned semantic, representation, function, locale-service, resource, or execution feature that an artifact requires or a target provides. Admission checks capabilities without silent downgrade. |
+| **Target Exporter** | Generator that turns checked link results into target-specific code, manifests, locale data, and native resources. |
+| **Message Handle** | Compiler-generated, checked identity through which a target reaches a selected message. An ahead-of-time target may lower it into a native resource reference or generated code. |
+| **Release** | Immutable localization release that binds generated bindings and target outputs to the exact inputs they were built from. Targets whose outputs must stay consistent are released together. |
+| **Source Locale** | Locale in which one Message Intent's source message is authored. A project default applies only when the Intent declares none; libraries keep their own source locales. |
+| **Requested Locale** | Supported locale selected for a user or operation. It is a dimension of requirements, coverage, definition selection, and output partitioning, not a rule of one artifact per locale. |
+| **Default Requested Locale** | Locale chosen when negotiation cannot match the application's preferences. A target may override it within the locales it supports. It is independent of the default source locale. |
+| **Locale negotiation** | Choosing one supported requested locale from the application's preferences. It is separate from message locale fallback. |
+| **Fallback Locale** | Locale the Linker considers when the requested locale has no eligible definition. Execution never searches this chain. |
+| **Definition Locale** | Locale of the definition the Linker selected. It may differ from the requested locale and supplies the language context for MF2 evaluation. |
+| **Localization Execution Layer** | Logical responsibility that preserves release compatibility, selected-message and locale semantics, scoped locale state, safe output, and failure behavior. Export, packaging, a runtime, or a target-native engine may discharge it. |
+| **Localization Runtime** | One physical, target-facing implementation of the Localization Execution Layer. |
+| **MF2 Runtime Core** | Language-neutral physical evaluator for one already selected, checked MF2 message; a conforming target-native engine may fulfill the same role. |
+| **Finding** | Structured diagnostic or informational result with a stable code, severity, evidence, dependency cause, affected entities, and an optional suggested action. |
+| **Dependency Edge** | Typed relation that explains why a change to source, policy, an artifact, a selection, a target, a delivery unit, or a Release affects downstream work. |
 
 ## Architecture
 
@@ -336,18 +314,18 @@ Emitted localization data and execution components remain proportional to reacha
 The diagram contains seven numbered Architectural Areas. The numbers group ownership and responsibility; they are not a chronological execution sequence. Area 4 is split into two sibling workflows so that remote localization synchronization and the deterministic application build are not mistaken for one build-time operation.
 
 1. **1 — Application authoring surfaces** — source-first UI, explicit Message Intent declarations, and standalone MF2 messages.
-2. **2 — Host-specific Intent Frontends, Producers, and Lowering Backends** — recognize host-language and framework syntax, emit portable compiler inputs, and later apply compiler-decided lowering without leaking host ASTs into the shared core.
-3. **3 — Language-neutral compiler model and shared tooling** — composes application artifacts with prebuilt Library Manifests, resolves the project profile, provides portable message artifacts and MF2 language services, plans finite localization requirements with coverage modes, and exposes structured tooling queries.
-4. **4A — Explicit localization synchronization and governance workflows** — compare one or more compatible, group-scoped Requirement Plans with a pinned base Store snapshot, obtain requested-locale candidates through Provider or TMS adapters, and keep candidate validation, `ApprovalRecord` or `RejectionRecord` publication, selection, revocation, and Store publication as separately authorized operations even when one trusted workflow orchestrates several of them.
-5. **4B — Deterministic application build** — runs one compiler transaction for one Deployment Compatibility Group, recomputes its requirement plan, pins and verifies a Store snapshot, performs final linking and authoritative target-capability admission, then orchestrates host-specific lowering and passes complete target output sets to Release Assembly without Provider/TMS or governance side effects.
-6. **5 — Generated target outputs and Release Assembly** — assembles application bindings, Web/server artifacts, mobile/native resources, Runtime metadata, and their exact inputs into an explicit Release Snapshot for one Deployment Compatibility Group.
-7. **6 — Conforming localization execution** — preserves one compatible release, the application-selected locale, and the Linker-selected message semantics through either a runtime-backed path or a capability-checked ahead-of-time target-native path.
+2. **2 — Host-specific Producers and Lowering Backends** — recognize host-language and framework syntax, emit portable compiler inputs, and later apply compiler-decided lowering without leaking host ASTs into the shared core.
+3. **3 — Language-neutral compiler model and shared tooling** — composes application artifacts with prebuilt libraries, resolves the project configuration, provides portable message artifacts and MF2 language services, plans finite localization requirements with coverage modes, and exposes structured tooling queries.
+4. **4A — Explicit localization synchronization and governance workflows** — compare localization requirements with a pinned base Store snapshot, obtain requested-locale candidates through Provider or TMS adapters, and keep candidate validation, approval or rejection, selection, revocation, and Store publication as separately authorized operations even when one trusted workflow orchestrates several of them.
+5. **4B — Deterministic application build** — runs one compiler transaction for the targets released together, recomputes their localization requirements, pins and verifies a Store snapshot, performs final linking and authoritative target-capability admission, then orchestrates host-specific lowering and hands complete target outputs to Release Assembly without Provider, TMS, or governance side effects.
+6. **5 — Generated target outputs and Release Assembly** — assembles application bindings, Web and server artifacts, mobile and native resources, runtime metadata, and their exact inputs into one immutable Release.
+7. **6 — Conforming localization execution** — preserves one compatible Release, the application-selected locale, and the Linker-selected message semantics through either a runtime-backed path or a capability-checked ahead-of-time target-native path.
 
 `4A` and `4B` are connected by a Translation Store snapshot, but they are not sequential steps of every build. Synchronization updates stored compiler inputs explicitly; the normal application build pins one exact snapshot and never follows a changing `latest` view while code generation is running.
 
-Area 2 deliberately owns two host-specific roles that execute at different points in the chronological Compilation Pipeline. A Host Producer runs near the front to project host source into portable compiler inputs. A Host Lowering Backend runs after language-neutral analysis, planning, linking, and target decisions are available to apply checked transformations to host code. One integration package may implement both roles without making them one compiler phase. The chronological order is defined only by [Compiler Pipeline Interpretation](#compiler-pipeline-interpretation).
+Area 2 deliberately owns two host-specific roles that execute at different points of the chronological pipeline. A Producer runs near the front to project host source into portable compiler inputs. A Host Lowering Backend runs after language-neutral analysis, planning, linking, and target decisions are available, and applies checked transformations to host code. One integration package may implement both roles without making them one compiler phase. The chronological order is described in [Compiler Pipeline Interpretation](#compiler-pipeline-interpretation).
 
-The word “compiler” describes the complete static transformation from application localization semantics and admitted source-locale and selected localized definitions through Release Assembly to deployable code, artifacts, and one Release Snapshot. Localization synchronization supplies compiler inputs, but a reproducible build transaction does not run remote Providers. Production localization execution begins after this compiler boundary. The Localization Execution Layer is a logical responsibility; it does not require one identical physical engine on every target.
+The word "compiler" describes the complete static transformation from application localization semantics and admitted source-locale and selected localized definitions, through Release Assembly, to deployable code, artifacts, and one Release. Localization synchronization supplies compiler inputs, but a reproducible build transaction does not run remote Providers. Production localization execution begins after this compiler boundary. The Localization Execution Layer is a logical responsibility; it does not require one identical physical engine on every target.
 
 ## Ownership by Architectural Area
 
@@ -411,7 +389,7 @@ Host-specific tooling projects these facts back to host syntax. It must not reim
 Policy is not one monolithic engine. The resolved project profile pins versioned policy inputs, and the authoritative stage evaluates the applicable subset:
 
 - locale negotiation, message locale fallback, coverage, and delivery policies are resolved by the project-profile and planning specifications and applied by the Linker or execution integration as appropriate;
-- Provider routing, refresh, and Glossary Set inputs are applied by synchronization;
+- Provider routing, refresh, and glossary inputs are applied by synchronization;
 - approval, selection, revocation, actor authority, provenance, and trust policy are applied by governance and Store publication;
 - target capability and resource-limit policy are applied authoritatively by export and execution admission; and
 - deployment compatibility and Release-publication policy are applied by Release Assembly and publication integration, while activation, withdrawal, rollback, and garbage-collection policy are applied by the host deployment integration.
@@ -446,27 +424,19 @@ Technically valid candidates may be stored before human approval so that review 
 
 The normal application build owns:
 
-- source and dependency inventory;
-- producer execution or artifact consumption;
-- resolved `LocalizationProjectProfile` and pinned Translation Store snapshot reads;
-- recomputation and freshness validation of the `LocalizationRequirementPlan`;
-- stale, missing, incompatible, or unapproved artifact checks;
-- source-admission and scoped Selection Decision verification;
-- finite requested-locale and delivery-unit requirements;
-- message reference and definition resolution;
-- message locale fallback materialization;
-- reachability and placement;
-- MF2 export validation and authoritative Target Profile capability admission;
-- orchestration of source lowering to checked target-specific references;
-- target code and locale-asset generation;
-- Runtime Manifest, loader, and binding generation plus invocation of Host Lowering Backends for transformed source and source maps;
-- handoff of one or more complete Target Profile output sets to Release Assembly;
-- invocation of Release Assembly after the complete deployment compatibility group is available;
-- registration of the resulting `ReleaseSnapshot` and output artifacts with the host build system.
+- the inventory of source and dependencies;
+- running Producers or consuming their artifacts;
+- reading the resolved project configuration and one pinned Translation Store snapshot;
+- recomputing the localization requirements and checking that they are fresh;
+- checking for stale, missing, incompatible, or unapproved definitions, and verifying source admission and selections;
+- resolving message references and definitions, materializing message locale fallback, and computing reachability and placement;
+- MF2 export validation and authoritative target-capability admission;
+- orchestrating source lowering to checked target-specific references, and generating target code, locale data, runtime metadata, loaders, and bindings; and
+- handing complete target outputs to Release Assembly and registering the resulting Release with the host build system.
 
-Normal build Findings are scoped to the current source and library graph, selected Deployment Compatibility Group, recomputed Requirement Plan, pinned Store snapshot, applicable selected or fallback definitions, selected Target Profiles, and reachable Delivery Units. Missing direct localization remains an applicable coverage-debt Finding when policy permits an approved fallback. Unreachable retired Intents, unselected historical candidates, and artifacts applicable only to another project, Selection Scope, group, target, or delivery path do not become default build Findings merely because they remain in the immutable Store. Explicit Store-wide `inspect` or `audit` operations report those historical and unselected states separately.
+Normal build Findings are scoped to the current source and library graph, the targets being built, their localization requirements, the pinned Store snapshot, the selected or fallback definitions, and the reachable delivery units. Missing direct localization remains a coverage-debt Finding when policy permits an approved fallback. Retired Intents, unselected historical candidates, and artifacts that apply only to another project, scope, target, or delivery path do not become build Findings merely because they remain in the immutable Store; explicit inspection and audit report them separately.
 
-One Locale Compiler transaction is scoped to exactly one selected Deployment Compatibility Group and produces exactly one `LocalizationRequirementPlan`, one `MessageBundlePlan`, and one `ReleaseSnapshot` for that group. A host build may orchestrate multiple independent transactions for multiple groups, but Intlify does not give those groups one shared atomic Release boundary. Synchronization may aggregate compatible Store-independent Requirement Plans from the same project, Selection Scope, Store lineage, and pinned base snapshot. It deduplicates Provider demand only when all localization-relevant source, semantic-context, Glossary Set, routing, and policy inputs are equivalent, while retaining each group's target and delivery applicability.
+One Locale Compiler transaction builds the targets that are released together and produces one set of localization requirements, one link result, and one Release for them. A host build may run several independent transactions, but Intlify gives them no shared atomic Release boundary. Synchronization may combine compatible requirements from the same project and Store to avoid duplicate Provider work, while keeping the target and delivery applicability of each requirement.
 
 The build is deterministic for the same checked inputs, resolved configuration, tool versions, and artifact revisions. A missing or stale localization emits a diagnostic that points to the explicit synchronization workflow; it does not trigger hidden remote generation.
 
@@ -487,15 +457,15 @@ A runtime-backed physical path may perform artifact and ABI admission, delivery-
 
 Browser applications bind locale to an application tree. Servers bind locale to a request or task. Mobile and native adapters bind locale to an application, scene, view tree, job, or explicit operation.
 
-## Localization Project Profile
+## Project Configuration
 
-User-facing configuration may be JavaScript, TOML, YAML, framework configuration, workspace metadata, or another host-specific format. Before shared compilation begins, host tooling resolves it into one language-neutral `LocalizationProjectProfile`. Shared compiler stages consume only that resolved profile, not host configuration objects.
+User-facing configuration may be JavaScript, TOML, YAML, framework configuration, workspace metadata, or another host-specific format. Before shared compilation begins, host tooling resolves it into one language-neutral project configuration. Shared compiler stages consume only that resolved configuration, never host configuration objects.
 
-The profile identifies the project, Selection Scope, project requested-locale set, default source and requested locales, optional Target Profile default-requested-locale overrides, locale-negotiation and message-locale-fallback policies, coverage, Provider routing, approval and Glossary Set revisions, Target Profiles, one or more Deployment Compatibility Groups, delivery topology, trust inputs, and resource limits. It references mutable external policy data by immutable revision and never carries Provider credentials into a normal build or production execution path.
+The resolved configuration identifies the project, its requested locales, the default source and requested locales, the targets and the locales each supports, and the policies for locale negotiation, message locale fallback, coverage, Provider routing, approval, glossary, delivery, trust, and resource limits, each by explicit revision. It never carries Provider credentials into a normal build or into production execution.
 
-Each Message Intent has one source locale. The project default source locale applies only when authoring omits it, and a library retains the source locale of each published Intent. Requested locale is a semantic dimension of requirement planning, coverage, definition selection, and target-artifact partitioning; it is not a one-artifact cardinality rule. The Linker still records exactly one admitted definition for each required Intent revision × requested locale and selects its definition locale through message locale fallback. The project default requested locale belongs to locale negotiation and is independent of the default source locale.
+Each Message Intent has one source locale. The project default source locale applies only when authoring omits it, and a library keeps the source locale of each published Intent. The requested locale is a dimension of the localization requirements, coverage, definition selection, and output partitioning; it is not a rule of one artifact per locale. The Linker still records exactly one admitted definition for each required Intent revision × requested locale and chooses its definition locale through message locale fallback. The default requested locale belongs to locale negotiation and is independent of the default source locale.
 
-Each Target Profile declares a supported requested-locale subset of the project set and may override the project default requested locale. The project default or target override resolves to exactly one effective default requested locale inside that target's supported subset; omitting an override when the project default is unsupported is a configuration Finding. For one compiler transaction, the build derives requirements from the union needed by the selected Target Profiles in exactly one Deployment Compatibility Group and retains typed target-applicability edges. Excluding a locale from a Target Profile does not create missing-localization debt for that target. A group whose targets are coupled through hydration must resolve compatible effective defaults and negotiation results and must declare a render-equivalence requirement: server output and the client's initial render must use the same effective locale and selected definition and produce the same logical text or parts for the applicable messages. Release Assembly admits the group only when its Target and Locale Service Profiles can guarantee that result. Independently released groups receive independent plans and Release snapshots; a higher-level sync workflow may deduplicate their common Provider demand without coupling their Release transactions.
+Each target supports a subset of the project's requested locales and may override the default requested locale with one of the locales it supports. Excluding a locale from a target creates no missing-localization debt for that target. Targets that hydrate together, such as server rendering and the client's first render, must resolve the same effective locale and selected definition and produce the same logical text or parts; Release Assembly admits them together only when their locale services can guarantee that.
 
 ## Authoring Model
 
@@ -624,19 +594,18 @@ Localized candidates supplied by a library do not form a second authority. An ex
 ### Normal application build
 
 ```text
-source/reference/source-locale artifacts
-  + admitted LibraryManifest artifacts
-  + resolved LocalizationProjectProfile
-  + selected DeploymentCompatibilityGroup
-  + pinned TranslationStoreSnapshot
-  -> recompute and verify LocalizationRequirementPlan
-  -> source-admission or scoped Selection Decision checks for every chosen definition
+source, reference, and source-locale artifacts
+  + admitted library artifacts
+  + resolved project configuration
+  + pinned Translation Store snapshot
+  -> recompute and verify the localization requirements
+  -> verify source admission or the selection for every chosen definition
   -> final reference, message locale fallback, reachability, and delivery linking
   -> MF2 export preparation
-  -> Host Lowering Backend orchestration and authoritative Target Profile admission
-  -> generated application bindings and target output sets
-  -> Release Assembly over one deployment compatibility group
-  -> ReleaseSnapshot
+  -> host lowering and authoritative target-capability admission
+  -> generated application bindings and target outputs
+  -> Release Assembly
+  -> one immutable Release
 ```
 
 The build does not contact a Provider or TMS. It either produces a complete compatible artifact set or fails without publishing a valid-looking partial release.
@@ -645,11 +614,11 @@ The build does not contact a Provider or TMS. It either produces a complete comp
 
 ```text
 generated bindings or target-native references
-  + one deployment-selected ReleaseSnapshot whose execution compatibility has been admitted
+  + one deployment-selected Release whose execution compatibility has been admitted
   -> application preference resolution
   -> optional Locale Negotiator or directly selected supported locale
   -> application-, request-, or operation-scoped localization context
-  -> Release-bound Runtime Manifest resolution of required delivery-unit artifact references
+  -> resolution of the Release's artifact references for the required delivery units
   -> runtime Message Handle or ahead-of-time native-resource resolution
   -> already selected message
   -> conforming Localization Execution Layer
@@ -671,46 +640,23 @@ The closest programming-language analogy is:
 | Program analysis | Build localization requirements; resolve identity, scope, locales, coverage, and stale revisions |
 | Linking | Resolve references, message locale fallback selections, reachability, delivery units, and final bundle plans |
 | Optimization | Prune unreachable messages, split locales and delivery units, reuse approved artifacts, and prepare target representations |
-| Code generation | Ask Host Lowering Backends to lower host expressions; emit handles, bindings, manifests, Locale Capsules, ESM, and native resources |
+| Code generation | Ask Host Lowering Backends to lower host expressions; emit handles, bindings, manifests, locale data, ESM, and native resources |
 
-The static Locale Compiler ends when Release Assembly produces one immutable `ReleaseSnapshot` and its complete target output sets. Release publication, deployment activation, execution admission, and production localization execution are downstream consumers of that assembled release, even when an ahead-of-time exporter has discharged most execution responsibilities during compilation.
+The static Locale Compiler ends when Release Assembly produces one immutable Release and its complete target outputs. Release publication, deployment activation, execution admission, and production localization execution are downstream consumers of that assembled release, even when an ahead-of-time exporter has discharged most execution responsibilities during compilation.
 
 Localization Provider execution is not lexical or semantic compilation. It is an explicit supply workflow that produces technically valid candidates and governance inputs consumed by deterministic compiler transactions.
 
 ## Artifact and Identity Model
 
-| Artifact or model | Produced by | Consumed by | Purpose |
-| --- | --- | --- | --- |
-| `LocalizationProjectProfile` | Host configuration resolver | Shared compiler stages | Canonical project, locale, policy, target, and delivery inputs |
-| `MessageIntentArtifact` | Source-first producer | Sync inventory, validation, planning | Portable specification of localizable communication |
-| `SourceLocaleMessageArtifact` | Compiler from one Message Intent | Governance, Linker, export, Release snapshot | Deterministic source-locale definition without Provider synchronization, with distinct content and complete-artifact identities |
-| `MessageReferenceArtifact` | Application or library producer | Linker | Portable reachability and delivery evidence |
-| `LibraryManifest` | Library producer and package publication | Final-application graph composition | Versioned package identity, source-first Intent and reference artifacts, exported entries, source definitions, and declared needs; optional localized candidates require application import and governance |
-| `LocalizationRequirementPlan` | Final-application requirement-planning operation for one Deployment Compatibility Group | Synchronization and build verification | Store-independent finite set of every reachable Intent revision × requested locale requirement, its coverage mode and source-equal state; Store satisfaction and Provider work are snapshot-bound derived views, and synchronization may aggregate multiple plans without coupling their Releases |
-| `LocalizedMessageArtifact` | Candidate-validation pipeline | Translation Store and build | Technically valid localized MF2 candidate whose `ArtifactDigest` binds its `ContentDigest`, Intent revision, definition locale, capabilities, and provenance reference |
-| `ContentDigest` and `ArtifactDigest` | Canonical artifact encoding | Review, Store, linking, Release, and audit | Separate content identity used for comparison or policy-controlled review reuse from the complete immutable source or localized artifact identity used for selection and Release binding |
-| Validation Evidence | Deterministic validator | Candidate admission, Store publication, build verification, and target admission | Independently identified evidence for exact parser, parameter, integrity, capability, and other technical checks; it supplies facts but grants no governance authority |
-| Governance Evidence | Source admission, deterministic policy evaluator, or authorized reviewer | Store publication, build verification, and Release publication | Independently identified `ApprovalRecord`, `RejectionRecord`, `SelectionDecision`, supersession, and `RevocationRecord` evidence naming exact target identities and explicit policy, actor, and provenance scope |
-| `SelectionDecision` | Localization governance or deterministic automatic policy | Store publication and build | Exact binding from Selection Scope × Intent revision × candidate definition locale to one selectable localized-artifact `ArtifactDigest` |
-| `TranslationStoreSnapshot` | Store publication transaction | Deterministic build | Atomic immutable view of technically valid artifacts, evidence, and active Selection Decisions, including artifacts not yet selectable or selected |
-| `MessageBundlePlan` | Message linker | Export preparation | Exactly one chosen source or localized definition/artifact for each required Intent revision × requested locale, plus separate delivery-unit placement and dependency evidence |
-| `TargetProfile` | Project-profile resolution | Sync preflight and Target Exporter | Applicable project-locale subset, target semantics, Runtime ABI or native profile, locale services, capabilities, and output model |
-| Conceptual `SourceLoweringPlan` | Shared planning and export orchestration | Host Lowering Backend | Checked mapping from host source occurrences to target handles, native references, generated functions, or direct code without putting host AST types in shared specifications |
-| Generated Message Handle or native reference | Target code generator | Application binding and execution integration | Checked target identity, retained for runtime lookup or lowered ahead of time to a native resource reference |
-| Locale Capsule / target resource | Target Exporter | Localization Execution Layer | Immutable deployable localization data for one conforming physical path |
-| Runtime Manifest / loader map | Target Exporter | Runtime and build host | Compatibility metadata plus the deterministic mapping from requested locale and Delivery Unit to exact ordered artifact references |
-| `ReleaseSnapshot` | Release Assembly | Release publication, deployment, and execution admission | Atomic identity of one compatibility group containing one or more Target Profile output sets |
-| `ReleasePublicationRecord` | Authorized Release publication transaction | Deployment activation checks, audit, revocation-impact analysis, withdrawal, and rollback | Immutable publication evidence binding one `ReleaseSnapshot` to a destination namespace, exact checked revocation view, publication policy, publisher actor, an applicable repository publication identity such as a commit or manifest pointer, and its own integrity or signature without storing mutable activation state |
-
-These artifacts and their specifications must be:
+Producers, the compiler, synchronization, governance, the build, and the exporters exchange versioned artifacts: Message Intents and references, compiler-derived source messages, library packages, localization requirements, candidates, governance evidence, Store snapshots, link results, generated handles and references, locale data, runtime metadata, and Releases. Their exact forms are the implementation's. Every shared artifact and its specification is:
 
 - explicitly versioned;
 - language-neutral where shared;
 - deterministic in canonical encoding and ordering;
 - bounded and fail-complete on admission;
 - admitted only through declared specification and capability compatibility, without silent downgrade;
-- linked to exact source, intent, policy, provider, and approval revisions where applicable; and
-- testable through producer, store, linker, exporter, and runtime conformance fixtures.
+- linked to the exact source, Intent, policy, Provider, and approval revisions it depends on; and
+- testable through conformance fixtures for producers, Stores, linkers, exporters, and runtimes.
 
 ### Source-locale lifecycle
 
@@ -720,11 +666,11 @@ Project policy may treat authenticated source and code review as the default sou
 
 ### Intent identity and revision
 
-`MessageIntentId` is opaque persistent identity for history and references; `IntentRevision` identifies localization-relevant semantics. Source text, parameter or selector specifications, semantic UI usage, explicit context, and localization constraints affect revision, while source location and formatting do not. Policy, glossary, Provider, target, and locale-service revisions remain separate dependency inputs.
+Intent identity is opaque, persistent identity for history and references; an Intent revision identifies localization-relevant semantics. Source text, parameter or selector specifications, semantic UI usage, explicit context, and localization constraints affect revision, while source location and formatting do not. Policy, glossary, Provider, target, and locale-service revisions remain separate dependency inputs.
 
 Compiler-managed identity metadata preserves IDs across ordinary edits and unambiguous moves without becoming a translation catalog. Ambiguous copy, split, merge, or identity conflict requires explicit reconciliation rather than silent history reuse. Persistent Intent identity remains separate from the compact, release-bound Message Handle generated for a target.
 
-When an Intent disappears from the composed project graph, future Requirement Plans, Bundle Plans, and target outputs omit it once no reachable reference remains. Immutable Store and Release history is retained for audit and rollback. Identity metadata records the Intent as retired or tombstoned so a later unrelated message cannot silently reuse the ID; an intentional restoration, split, merge, or reassignment requires explicit and unambiguous reconciliation.
+When an Intent disappears from the composed project graph, future localization requirements, link results, and target outputs omit it once no reachable reference remains. Immutable Store and Release history is retained for audit and rollback. Identity metadata records the Intent as retired or tombstoned so a later unrelated message cannot silently reuse the ID; an intentional restoration, split, merge, or reassignment requires explicit and unambiguous reconciliation.
 
 ### Dependency and stale-state model
 
@@ -808,7 +754,7 @@ Public names should communicate semantics clearly to both developers and coding 
 
 ### Development workflow
 
-Normal development remains remote-side-effect free. The Linker derives a development-mode `MessageBundlePlan` and associated development findings from the current source and pinned Store snapshot:
+Normal development remains remote-side-effect free. The Linker derives development-mode link results and development findings from the current source and pinned Store snapshot:
 
 - an admitted source locale renders from the compiler-derived source-locale artifact;
 - when explicit source approval is required but still missing, the normal development preview may render that exact source artifact under a clearly marked development-only admission while emitting a typed unapproved-source Finding;
@@ -829,9 +775,9 @@ An inspect or explain query reports the dependency path responsible for work, fo
 
 ## Portable Parameter, Value, and Function Model
 
-Host types are not the cross-platform semantic model. Generated bindings lower host-language values into a versioned language-neutral `MessageValue` and `ParameterSpecification` model before MF2 evaluation. The portable model is closed and explicit enough to preserve numeric, temporal, selector, missing-value, and function behavior across languages without relying on implicit host coercion.
+Host types are not the cross-platform semantic model. Generated bindings lower host-language values into a versioned, language-neutral model of message values and parameter specifications before MF2 evaluation. The portable model is closed and explicit enough to preserve numeric, temporal, selector, missing-value, and function behavior across languages without relying on implicit host coercion.
 
-Functions have versioned identities, checked inputs and options, declared locale-service requirements, and defined failure classifications. Localized MF2 can select only admitted functions and never supplies implementation code. Platform-specific values or functions are explicit Target Profile capabilities; a message that depends on one is not portable to an incompatible target.
+Functions have versioned identities, checked inputs and options, declared locale-service requirements, and defined failure classifications. Localized MF2 can select only admitted functions and never supplies implementation code. Platform-specific values or functions are explicit target capabilities; a message that depends on one is not portable to an incompatible target.
 
 ## Localization Execution Model Summary
 
@@ -839,9 +785,9 @@ The Localization Execution Layer is downstream of all localization authority. It
 
 ```text
 build/production-execution boundary
-  -> one deployment-selected ReleaseSnapshot whose execution compatibility has been admitted
+  -> one deployment-selected Release whose execution compatibility has been admitted
   -> immutable target artifacts
-  -> application-selected locale or optional Locale Negotiator
+  -> application-selected locale or optional locale negotiation
   -> conforming Localization Execution Layer
      -> runtime-backed handle lookup and MF2 evaluation
         or
@@ -862,9 +808,9 @@ Required invariants are:
 - runtime-backed paths may share immutable artifacts and compatible prepared messages, load asynchronously, and format synchronously after readiness; and
 - ahead-of-time paths may satisfy compatibility, reference resolution, and release consistency through exporter and package admission without shipping an Intlify Runtime.
 
-The application, framework, HTTP layer, or platform obtains user or request locale preferences. It may select a supported requested locale directly or pass those preferences to an optional Intlify Locale Negotiator. Negotiation chooses one requested locale before formatting; it is independent of the source locale, Linker-selected definition locale, and message locale fallback policy.
+The application, framework, HTTP layer, or platform obtains user or request locale preferences. It may select a supported requested locale directly or pass those preferences to optional Intlify locale negotiation. Negotiation chooses one requested locale before formatting; it is independent of the source locale, the Linker-selected definition locale, and message locale fallback policy.
 
-For runtime-backed paths, the Runtime Manifest records supported requested locales, the locale-negotiation profile revision, and a deterministic map from each requested locale and Delivery Unit to an ordered set of exact artifact references for its Target Profile. Across a Release, target artifact partitioning is modeled as `Requested Locale × Target Profile × Delivery Unit -> ordered artifact references`. Once a locale is selected, generated bindings and Message Handles identify the required Delivery Units, and execution loads or reuses only their referenced artifacts. One requested locale may therefore use multiple feature, route, shared, or fallback-materialized artifacts; execution is not defined as loading one monolithic locale artifact. Ahead-of-time paths encode the equivalent locale, target, delivery placement, and selected-definition bindings into generated code, native resource identifiers, data sections, or package metadata. In either path, each selected record retains its definition locale for language-sensitive evaluation and production execution never searches another locale definition.
+A Release maps each requested locale, target, and delivery unit to the exact artifacts it needs. Once a locale is selected, generated bindings and Message Handles identify the required delivery units, and execution loads or reuses only their artifacts. One requested locale may therefore use several feature, route, shared, or fallback artifacts; execution is not defined as loading one monolithic locale artifact. Ahead-of-time paths encode the same bindings into generated code, native resource identifiers, data sections, or package metadata. In either path, each selected definition keeps its definition locale for language-sensitive evaluation, and production execution never searches another locale's definition.
 
 A target-native path may replace the physical engine only when its exporter, adapter, capabilities, and conformance evidence preserve the same logical responsibilities.
 
@@ -872,28 +818,26 @@ A target-native path may replace the physical engine only when its exporter, ada
 
 | Family | Candidate authoring and producer surface | Candidate target output | Execution ownership |
 | --- | --- | --- | --- |
-| Browser JS/TS | Known DOM/UI sinks, `intent()`, `mf2`, generated handles | ESM, Locale Capsule, manifest, source lowering | Application-scoped Localizer and Web adapter |
-| Vue and Web frameworks | Template extraction, compiler plugin, explicit script authoring | Client and SSR modules, generated render bindings | Framework context over client or request Localizer |
+| Browser JS/TS | Known DOM/UI sinks, `intent()`, `mf2`, generated handles | ESM, locale data, manifest, source lowering | Application-scoped Localizer and Web adapter |
+| Vue and Web frameworks | Template extraction, compiler plugin, explicit script authoring | Client and SSR modules, generated render bindings | Framework context over a client or request Localizer |
 | SSR and server | Producer-generated handles and explicit headless formatting | Server modules and immutable locale artifacts | Request- or task-scoped Localizer |
-| iOS | Swift macro/compiler plugin, SwiftUI/UIKit sink analysis | Locale Capsule, `.xcstrings`, generated Swift bindings | Application, scene, or view-tree adapter |
-| Android | Kotlin/Java plugin, Compose and Views/XML analysis | Locale Capsule, `strings.xml`, generated Kotlin/Java bindings | Application, activity, composition, or task adapter |
-| Rust and native | Macros, build integration, object/final-binary evidence | Baked Rust, capsule, native data, C ABI bindings | Explicit Localizer or application adapter |
-| C/C++, Go, .NET, JVM services | Language/compiler-specific producers | Generated bindings, native artifact, capsule | Conforming binding or target-native execution |
+| iOS | Swift macro or compiler plugin, SwiftUI/UIKit sink analysis | Portable locale data, `.xcstrings`, generated Swift bindings | Application, scene, or view-tree adapter |
+| Android | Kotlin/Java plugin, Compose and Views/XML analysis | Portable locale data, `strings.xml`, generated Kotlin/Java bindings | Application, activity, composition, or task adapter |
+| Rust and native | Macros, build integration, object or final-binary evidence | Baked Rust, portable locale data, native data, C ABI bindings | Explicit Localizer or application adapter |
+| C/C++, Go, .NET, JVM services | Language- or compiler-specific producers | Generated bindings, native artifacts, portable locale data | Conforming binding or target-native execution |
 
-Every target must provide the same logical Intlify semantics and conformance rules for MF2 declarations and structural evaluation, parameter validation, MF2 fallback values, markup safety and parts ordering, bidi isolation behavior, failure classification, diagnostic and evidence schemas, resource-limit meaning, handle/artifact compatibility, and output model. Artifact and definition selection, parameter validation, result schemas, failure classifications, safety and bidi requirements, and compatibility admission are invariant across conforming targets. The physical code and platform services do not need to be identical, and locale-service-dependent results follow the reproducibility class declared by the applicable Locale Service Profile.
+Every target provides the same logical Intlify semantics and conformance rules for MF2 declarations and structural evaluation, parameter validation, MF2 fallback values, markup safety and parts ordering, bidi isolation, failure classification, the meaning of diagnostics and evidence, resource limits, handle and artifact compatibility, and the output model. Definition selection, parameter validation, result shapes, failure classifications, safety and bidi requirements, and compatibility admission are the same on every conforming target. The physical code and platform services need not be identical.
 
 For example, Node.js may call the Rust reference implementation through N-API, a browser may use WASM or a conforming JavaScript implementation, and a mobile or native target may use a C ABI or locale services such as Foundation, ICU4J, ICU4X, or ICU. Platform-native resource formats may also be generated when they can represent the required behavior without changing its meaning.
 
-Locale-dependent number, date, time, plural, and similar operations run through an explicit `LocaleServiceProfile`. Every profile identifies the provider kind, supported functions and capabilities, semantic-specification version, reproducibility class, allowed locale-dependent variation, and adapter or integration revision.
+Locale-dependent number, date, time, plural, and similar operations run through declared locale services. A target declares which services it uses, the functions and capabilities they provide, and how reproducible their output is:
 
-- A `pinned` profile additionally fixes the exact locale-service implementation version and locale-data and timezone-data revisions or digests. It must produce the same MF2 variant selection, locale-dependent result parts, final results, and diagnostics for the same complete semantic input, tool versions, and profile revision.
-- A `platform-managed` profile instead fixes the platform or service family, compatible API or operating-system range, required capabilities, adapter revision, and permitted variation envelope. It records exact locale-data or timezone-data revisions when the platform exposes them, but its profile revision identifies the behavior envelope rather than promising byte-for-byte identical locale-dependent output. It still preserves artifact and definition selection, parameter validation, MF2 structural semantics, result schemas, failure classification, safety, and compatibility admission. Declared variation may include number, date, and time rendering, plural-category selection, and the message output affected by those operations.
+- **pinned** locale services fix the exact implementation and the locale and time-zone data, and produce the same selection, parts, results, and diagnostics for the same complete input; and
+- **platform-managed** locale services fix only a platform family, a compatible range, the required capabilities, and a declared range of variation. They still preserve definition selection, parameter validation, MF2 structure, result shapes, failure classification, safety, and compatibility admission; only number, date, time, and plural results, and the text that depends on them, may vary within the declared range.
 
-A project that requires exact output reproduction across targets chooses compatible `pinned` profiles. A `platform-managed` profile deliberately trades that exact reproducibility for integration with platform-owned locale services; conformance tests verify both the common invariants and the declared variation boundary.
+A project that requires exact output across targets chooses compatible pinned services. Targets that hydrate together normally use compatible pinned services; platform-managed services are admissible there only when evidence guarantees the same effective locale, MF2 variant, and initial text or parts on both sides. Otherwise they are limited to output that is not hydrated or is produced after hydration.
 
-That declared variation does not waive a Deployment Compatibility Group's hydration requirement. Hydration-coupled server and client outputs normally use compatible `pinned` Locale Service Profiles and locale-data inputs. A `platform-managed` profile is admissible for such content only when applicable capability and conformance evidence guarantees the same effective locale, MF2 variant, and logical initial-render text or parts across the coupled targets. Otherwise it is limited to non-hydrated or client-only output, or localization performed after hydration. Release Assembly rejects a coupled target set whose initial-render equivalence cannot be established; it does not require both targets to use the same physical engine.
-
-Each `TargetProfile` records the semantic-specification version, Locale Service Profile, supported capabilities, output model, and either the applicable Runtime ABI version or native resource-format profile. Each physical implementation must pass the applicable conformance tests and report its capabilities. If a target runtime or native resource format cannot preserve a required Intlify or MF2 feature, the Target Exporter must select a compatible representation or report the unsupported feature instead of silently changing the result.
+If a target runtime or native resource format cannot preserve a required Intlify or MF2 feature, the target exporter selects a compatible representation or reports the unsupported feature instead of silently changing the result. Each physical implementation passes the applicable conformance tests and reports its capabilities.
 
 ### Direction
 
@@ -901,15 +845,13 @@ The product grows outward from the Web. JavaScript and TypeScript applications i
 
 ## Library and Final-Application Composition
 
-A library cannot know the final application's requested locales, Provider routing, message locale fallback, approval policy, Target Profiles, or delivery topology. A source-first library therefore publishes a versioned language-neutral `LibraryManifest` containing its package identity, Message Intents, source-locale artifacts, references, exported message entry points, and declared semantic or capability needs. It may include localized artifacts as optional candidates, but it does not publish a locale-specific `LocalizationRequirementPlan` or precompute the final application bundle plan.
+A library cannot know the final application's requested locales, Provider routing, message locale fallback, approval policy, targets, or delivery topology. A source-first library therefore publishes versioned, language-neutral package metadata: its package identity, Message Intents, source-locale messages, references, exported message entry points, and declared semantic or capability needs. It may include localized candidates, but it does not publish localization requirements or precompute the final application's link result.
 
-The final application composes direct and transitive library Message Intents and references with application artifacts, computes final reachability, then derives the authoritative group-scoped `LocalizationRequirementPlan` for each selected Deployment Compatibility Group. A higher-level synchronization workflow may aggregate compatible plans from the same project, Selection Scope, Store lineage, and pinned base snapshot only to deduplicate otherwise equivalent Provider demand; it does not replace their group-specific build authority or discard their target and delivery applicability. The library owns source message semantics; the application owns requested locales, message locale fallback, coverage, Provider routing, trust, final reachability, and release approval. Application policy decides whether the provenance and approval evidence of any library-supplied localized candidate is admissible.
+The final application composes direct and transitive library Intents and references with its own, computes final reachability, and then derives the authoritative localization requirements for the targets it builds. The library owns its source message semantics; the application owns requested locales, message locale fallback, coverage, Provider routing, trust, final reachability, and release approval. Application policy decides whether the provenance and approval of a library-supplied candidate are admissible, and whether package provenance or a signature is enough to admit a library's source messages.
 
-Compiler-derived library source artifacts follow the same `ArtifactDigest`-bound source-admission model as application source. Application trust policy decides whether package provenance or signature is sufficient, or whether an explicit source `ApprovalRecord` is required before a library source definition becomes selectable.
+Localized candidates from a library are supply, not an additional Store. They become authoritative for a build only after an explicit import or synchronization validates them, applies application trust and governance, and publishes them into the application's pinned Store snapshot. A deterministic build never searches a package and the Translation Store as competing localization authorities.
 
-Library-localized artifacts are candidate supply, not an additional Store. They become build-authoritative only after an explicit application import or synchronization workflow validates them, applies application trust and governance, and publishes them into the application's pinned `TranslationStoreSnapshot`. A deterministic build never searches a package and the Translation Store as competing localization authorities.
-
-Package and Intent identity prevent collisions when multiple library versions coexist, and each library Intent retains its own source locale. The final application admits supported manifest specification versions and never silently rewrites incompatible semantics. A library is published without knowing the final application's locales, policies, targets, or dependency graph, but the initial final-application compilation closes over a build-known static application and library graph. Admission of modules unknown at application-build time remains a separate later design.
+Package and Intent identity prevent collisions when several versions of a library coexist, and each library Intent keeps its own source locale. The final application admits supported specification versions and never silently rewrites incompatible semantics. The initial final-application compilation closes over a build-known, static application and library graph; admitting modules unknown at build time is a separate, later decision.
 
 ## Release Assembly and Deployment
 
@@ -947,14 +889,14 @@ Credential boundaries are purpose-specific. Synchronization holds only the Provi
 - Never forward credentials, production requests, secrets, or unrelated user-generated content into Provider requests implicitly.
 - AI prompts and responses are candidate-generation inputs, not executable compiler instructions.
 - Parse and validate all returned MF2 with the shared implementation.
-- Check declared parameters, selectors, functions, markup, and policy before Store publication; derive required capabilities for preflight and perform authoritative Target Profile admission before target or Release publication.
-- Bind provenance, approval, selection, and revocation to the applicable exact revisions, `ContentDigest`, `ArtifactDigest`, and independently identified Governance Evidence rather than treating one digest as every kind of identity.
+- Check declared parameters, selectors, functions, markup, and policy before Store publication; derive required capabilities for preflight and perform authoritative target-capability admission before target or Release publication.
+- Bind provenance, approval, selection, and revocation to the exact revisions and the exact content or candidate they cover, as independently identified evidence, rather than treating one identity as every kind of identity.
 - Keep localized-message payloads logically separate from validation, approval, and revocation evidence.
 - Canonicalize artifact field ordering, message ordering, locale ordering, and digest inputs.
 - Pin Provider configuration and revision when reproducibility requires it; do not regenerate approved output implicitly.
 - Make translated markup inert and allowlist its projection at the target adapter.
 - Reject incompatible, oversized, incomplete, or integrity-invalid artifact sets fail-completely.
-- Publish Store snapshots atomically, and publish each Release manifest with its `ReleasePublicationRecord` atomically within the configured Release repository; reject concurrent publication conflicts rather than silently overwriting them, and do not treat Release publication as deployment activation.
+- Publish Store snapshots atomically, and publish each Release together with its publication record atomically within its repository; reject concurrent publication conflicts rather than silently overwriting them, and do not treat Release publication as deployment activation.
 - Give source authors, synchronization operators, Providers, reviewers, publishers, builders, deployers, and runtimes only their required powers.
 - Keep Provider/TMS networks, localization-supply and governance credentials, Provider SDKs, and model clients outside production execution artifacts; host artifact-delivery access remains separate and least-authority.
 
@@ -998,8 +940,8 @@ The architecture succeeds when:
 - **O8 — Scoped locale state:** every target binds locale to an explicit application, request, task, scene, view tree, job, operation, or equivalent host-owned scope and never depends on process-global mutable locale state.
 - **O9 — Shared tooling semantics:** editors and AI-agent tools query the same semantics, evidence, and findings as the compiler.
 - **O10 — Source-first integrity:** reuse and compatibility work remains isolated from source-first interfaces and artifact specifications.
-- **O11 — Cross-platform meaning:** Web, mobile, and native targets use the same language-neutral semantic, value, function, shared-artifact, and logical execution specifications while target-specific output formats, bindings, locale-service adapters, and conforming physical engines may differ. Common execution invariants hold everywhere; exact locale-dependent results are reproducible under compatible pinned Locale Service Profiles, while platform-managed profiles permit only their declared variation and cannot weaken a hydration-coupled group's required render equivalence.
-- **O12 — Consistent releases:** generated bindings, locale outputs, manifests, specifications, and applicable Runtime ABIs or native resource profiles for one Deployment Compatibility Group are assembled under one Release compatibility boundary and kept version-consistent during coupled execution, including any declared cross-target hydration render-equivalence requirement.
+- **O11 — Cross-platform meaning:** Web, mobile, and native targets use the same language-neutral semantic, value, function, shared-artifact, and logical execution specifications while target-specific output formats, bindings, locale-service adapters, and conforming physical engines may differ. Common execution invariants hold everywhere; exact locale-dependent results are reproducible under compatible pinned locale services, while platform-managed locale services permit only their declared variation and cannot weaken the render equivalence required of targets that hydrate together.
+- **O12 — Consistent releases:** generated bindings, locale outputs, manifests, specifications, and the runtime or native resource formats they need, for targets released together, are assembled into one Release and kept version-consistent during coupled execution, including any requirement that hydrated output be equivalent.
 - **O13 — Library composition:** application and transitive library Message Intents and references compose before the final application derives localization requirements, linking, and release policy.
 - **O14 — Incremental operation:** source, policy, locale, target, and dependency changes invalidate only affected work and are explainable through typed dependency edges.
 - **O15 — Proportionate execution footprint:** emitted localization data, locale services, functions, and execution components are proportional to reachable messages, requested locales, delivery units, and required target capabilities, with measurable size and execution costs.
