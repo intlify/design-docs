@@ -2,25 +2,25 @@
 
 ## Status
 
-**Proposed**
+**Accepted** (2026-12-18)
 
-This document defines the proposed high-level product architecture for Intlify as a compiler-based localization toolchain with offline, artifact-driven production execution. It becomes **Accepted** only after the I0 product boundary, terminology, and architecture are ratified explicitly.
+This is the one design document of Intlify that is kept up to date. It records what would be costly to change later: the purpose of the product, its principles and terms, its architecture areas and the boundaries between them, and the invariants that every implementation keeps.
 
-The component designs refine this overview. If a component requires a direction that conflicts with an Accepted overview decision, this document is updated first rather than being overridden implicitly by the component design.
+The implementation in [intlify/intlify](https://github.com/intlify/intlify) is the specification: its code, tests, schemas, and conformance cases, which its CI checks. When this document and the implementation disagree, this document is out of date and is corrected. When work changes a statement at the level of this document, the change to this document is merged before the code that depends on it.
 
-It is one abstraction level above the component designs in this repository. In particular, [023](./archive/023-intlify-localization-execution-specification-design.md) owns the logical execution specification and [027](./archive/027-intlify-reference-runtime-design.md) describes one reference physical Runtime, while this document explains how authoring, MF2 language services, localization synchronization, linking, target generation, editor and agent tooling, and runtime delivery form one Intlify system.
+The detailed designs that refined this overview until 2026-12-18 are frozen under [archive](./archive/README.md). They are not normative. They are reading material for areas that the implementation has not reached yet.
 
-The source-first PoC in [PR #183](https://github.com/intlify/intlify/pull/183) and its review discussion are design evidence, not a frozen public API. This document proposes the overall direction and responsibility boundaries; once Accepted, those decisions become the baseline for the component designs. It does not yet freeze:
+This document does not describe the current state of the implementation, a roadmap, names, formats, or algorithms. In particular, it does not fix:
 
-- the exact JavaScript `intent()` signature or tagged-template API;
-- automatic extraction rules for each host language and framework;
-- the wire schemas of the source-first artifacts;
-- the user-facing configuration syntax or resolved-project-profile wire schema;
-- the persistent Intent identity registry encoding and reconciliation protocol;
-- the Translation Store storage protocol;
+- the authoring API of any host language, such as the JavaScript `intent()` signature or a tagged template;
+- the rules by which a producer recognizes UI text automatically;
+- the wire schemas of shared artifacts;
+- the user-facing configuration syntax or the resolved project configuration;
+- the encoding of the persistent identity registry or its reconciliation protocol;
+- the Translation Store protocol;
 - Provider, TMS, review, or approval APIs;
-- final CLI command names;
-- Locale Capsule, Runtime Manifest, or generated-code ABIs; or
+- command names;
+- generated-code or runtime ABIs; or
 - package, crate, binding, plugin, or adapter names.
 
 No dormant field, package, command, API, wire tag, or format name is reserved merely by appearing as a candidate in this overview.
@@ -184,8 +184,6 @@ This is not `t()` renamed to `intent()`.
 
 Application-owned UI and messages are authored in application source, either as ordinary UI text on a recognized surface or through an explicit source declaration. The Translation Store, Locale Capsules, and target-native resources are managed outputs or integration artifacts, not developer-maintained authoring inputs.
 
-The current resource-oriented implementation is evaluated separately as an implementation-reuse and compatibility follow-up. It does not appear in the primary source-first architecture and does not define the source-first compiler specifications.
-
 ### Automatic where provable, explicit where meaningful
 
 A producer may automatically recognize compiler-owned or reliably known UI surfaces such as template text, static HTML text nodes, supported localizable attributes, or known DOM UI sinks.
@@ -268,7 +266,7 @@ Message locale fallback, reachability, coverage, approval, selection, and target
 
 No Provider, TMS, hidden message fallback, or process-global mutable locale is required. Exact locale-service output is reproducible under a pinned Locale Service Profile; a platform-managed profile permits only its explicitly declared locale-dependent variation.
 
-Emitted localization data and execution components remain proportional to reachable messages, requested locales, delivery units, and required capabilities. Unused messages, locale data, functions, and runtime components are not shipped. Target-specific component designs define measurable artifact-size, initialization, loading, formatting, and memory budgets.
+Emitted localization data and execution components remain proportional to reachable messages, requested locales, delivery units, and required capabilities. Unused messages, locale data, functions, and runtime components are not shipped. Measurable budgets for artifact size, initialization, loading, formatting, and memory are set per target and checked by the implementation.
 
 ## Terminology
 
@@ -418,7 +416,7 @@ Policy is not one monolithic engine. The resolved project profile pins versioned
 - target capability and resource-limit policy are applied authoritatively by export and execution admission; and
 - deployment compatibility and Release-publication policy are applied by Release Assembly and publication integration, while activation, withdrawal, rollback, and garbage-collection policy are applied by the host deployment integration.
 
-Each component specification owns its Finding codes and component-specific evidence. The shared project-graph and query specification owns the common Finding shape; conformance verifies that CLI, editor, agent, build, and Runtime projections preserve the same meaning.
+Findings share one shape. The CLI, editors, agents, the build, and the runtime may present a Finding differently, but they preserve its meaning.
 
 ### Localization synchronization and governance workflows
 
@@ -505,7 +503,7 @@ The logical Localization Execution Layer owns observable guarantees rather than 
 
 A runtime-backed physical path may perform artifact and ABI admission, delivery-unit loading, generated Message Handle lookup, prepared-message caching, MF2 evaluation, and typed runtime diagnostics after deployment. A target-native or ahead-of-time path may instead perform compatibility admission, capability checking, and handle-to-resource resolution during export or packaging, then execute generated code or platform resources without an Intlify Runtime component. Package composition may enforce release consistency where no active runtime admission step exists.
 
-Browser applications bind locale to an application tree. Servers bind locale to a request or task. Mobile and native adapters bind locale to an application, scene, view tree, job, or explicit operation. The detailed reference split between Runtime Engine, locale-bound Localizer, application adapter, and MF2 Runtime Core is defined by [027](./archive/027-intlify-reference-runtime-design.md).
+Browser applications bind locale to an application tree. Servers bind locale to a request or task. Mobile and native adapters bind locale to an application, scene, view tree, job, or explicit operation.
 
 ## Localization Project Profile
 
@@ -515,7 +513,7 @@ The profile identifies the project, Selection Scope, project requested-locale se
 
 Each Message Intent has one source locale. The project default source locale applies only when authoring omits it, and a library retains the source locale of each published Intent. Requested locale is a semantic dimension of requirement planning, coverage, definition selection, and target-artifact partitioning; it is not a one-artifact cardinality rule. The Linker still records exactly one admitted definition for each required Intent revision × requested locale and selects its definition locale through message locale fallback. The project default requested locale belongs to locale negotiation and is independent of the default source locale.
 
-Each Target Profile declares a supported requested-locale subset of the project set and may override the project default requested locale. The project default or target override resolves to exactly one effective default requested locale inside that target's supported subset; omitting an override when the project default is unsupported is a configuration Finding. For one compiler transaction, the build derives requirements from the union needed by the selected Target Profiles in exactly one Deployment Compatibility Group and retains typed target-applicability edges. Excluding a locale from a Target Profile does not create missing-localization debt for that target. A group whose targets are coupled through hydration must resolve compatible effective defaults and negotiation results and must declare a render-equivalence requirement: server output and the client's initial render must use the same effective locale and selected definition and produce the same logical text or parts for the applicable messages. Release Assembly admits the group only when its Target and Locale Service Profiles can guarantee that result. Independently released groups receive independent plans and Release snapshots; a higher-level sync workflow may deduplicate their common Provider demand without coupling their Release transactions. The exact override configuration and resolution algorithm belong to the project-profile and locale-policy specification in 015.
+Each Target Profile declares a supported requested-locale subset of the project set and may override the project default requested locale. The project default or target override resolves to exactly one effective default requested locale inside that target's supported subset; omitting an override when the project default is unsupported is a configuration Finding. For one compiler transaction, the build derives requirements from the union needed by the selected Target Profiles in exactly one Deployment Compatibility Group and retains typed target-applicability edges. Excluding a locale from a Target Profile does not create missing-localization debt for that target. A group whose targets are coupled through hydration must resolve compatible effective defaults and negotiation results and must declare a render-equivalence requirement: server output and the client's initial render must use the same effective locale and selected definition and produce the same logical text or parts for the applicable messages. Release Assembly admits the group only when its Target and Locale Service Profiles can guarantee that result. Independently released groups receive independent plans and Release snapshots; a higher-level sync workflow may deduplicate their common Provider demand without coupling their Release transactions.
 
 ## Authoring Model
 
@@ -553,7 +551,7 @@ If a known UI destination receives a value the producer cannot understand, the p
 
 Applications also contain intentionally literal UI: product names, protocol tokens, test fixtures, user-authored content, or values localized by another subsystem. A supported producer must offer a static, explicit way to mark such a source occurrence or UI destination as non-localizable.
 
-The marker is semantic author input, not a content heuristic. The producer records it as inspectable source evidence, excludes the occurrence from Message Intent and localization-requirement generation, and lets editor, lint, and agent clients explain why it was excluded. Exact host-language syntax belongs to the source-authoring design; this overview does not reserve an API name.
+The marker is semantic author input, not a content heuristic. The producer records it as inspectable source evidence, excludes the occurrence from Message Intent and localization-requirement generation, and lets editor, lint, and agent clients explain why it was excluded. Its host-language syntax is not fixed here, and this overview does not reserve an API name.
 
 ### UI context and disambiguation
 
@@ -752,13 +750,13 @@ A source artifact never receives a `SelectionDecision`: for one Intent revision 
 
 `MessageIntentId` is opaque persistent identity for history and references; `IntentRevision` identifies localization-relevant semantics. Source text, parameter or selector specifications, semantic UI usage, explicit context, and localization constraints affect revision, while source location and formatting do not. Policy, glossary, Provider, target, and locale-service revisions remain separate dependency inputs.
 
-Compiler-managed identity metadata preserves IDs across ordinary edits and unambiguous moves without becoming a translation catalog. Ambiguous copy, split, merge, or identity conflict requires explicit reconciliation rather than silent history reuse. Persistent Intent identity remains separate from the compact, release-bound Message Handle generated for a target. Exact registry and reconciliation mechanics belong to a dedicated producer and identity design.
+Compiler-managed identity metadata preserves IDs across ordinary edits and unambiguous moves without becoming a translation catalog. Ambiguous copy, split, merge, or identity conflict requires explicit reconciliation rather than silent history reuse. Persistent Intent identity remains separate from the compact, release-bound Message Handle generated for a target.
 
 When an Intent disappears from the composed project graph, future Requirement Plans, Bundle Plans, and target outputs omit it once no reachable reference remains. Immutable Store and Release history is retained for audit and rollback. Identity metadata records the Intent as retired or tombstoned so a later unrelated message cannot silently reuse the ID; an intentional restoration, split, merge, or reassignment requires explicit and unambiguous reconciliation.
 
 ### Dependency and stale-state model
 
-Generated artifacts retain typed dependency identities and digests so source, semantic, policy, approval, reachability, target, and runtime changes invalidate only affected work. Invalidation never deletes immutable history or calls a Provider; it makes an old artifact or evidence item ineligible until the applicable explicit workflow supplies a replacement. Exact dependency schemas and cache algorithms belong to component designs.
+Generated artifacts retain typed dependency identities and digests so source, semantic, policy, approval, reachability, target, and runtime changes invalidate only affected work. Invalidation never deletes immutable history or calls a Provider; it makes an old artifact or evidence item ineligible until the applicable explicit workflow supplies a replacement.
 
 ## Localization Provider and TMS Integration
 
@@ -793,7 +791,7 @@ The build must consume a stable, complete snapshot. It must not rely on eventual
 
 Each authorized synchronization or governance Store transaction publishes one immutable `TranslationStoreSnapshot` atomically. A failed publication leaves the previously visible snapshot unchanged, and a build pins one exact snapshot rather than following a changing view during compilation. Local, remote, and TMS-backed stores may use different physical protocols as long as readers never observe a partial snapshot or silent last-write-wins result.
 
-A snapshot may contain technically valid artifacts without approval and multiple historical or competing candidates for the same Intent revision and candidate definition locale. Those artifacts are stored for inspection and review but remain unselectable until applicable evidence is published. Eligibility alone does not choose a winner: within each Selection Scope, one active Selection Decision for the Intent revision and candidate definition locale in the same or a later snapshot identifies the selected `ArtifactDigest`. Exact transaction, conflict, retention, and partitioning protocols belong to the Store design.
+A snapshot may contain technically valid artifacts without approval and multiple historical or competing candidates for the same Intent revision and candidate definition locale. Those artifacts are stored for inspection and review but remain unselectable until applicable evidence is published. Eligibility alone does not choose a winner: within each Selection Scope, one active Selection Decision for the Intent revision and candidate definition locale in the same or a later snapshot identifies the selected `ArtifactDigest`.
 
 ### Human review
 
@@ -805,7 +803,7 @@ Revocation is also new immutable evidence. Publishing a `RevocationRecord` creat
 
 Candidate supply, deterministic validation, approval or rejection, candidate selection, Store publication, Release Assembly, Release publication, deployment activation, execution admission, and deployment withdrawal or rollback are separate powers. A Provider cannot approve or select merely by supplying a candidate, and an AI agent acts only with the permissions of its authenticated automation identity. Policy may allow low-risk automatic approval and selection and require a distinct human reviewer for high-risk content. Release publication makes immutable artifacts visible in a configured repository; activation, withdrawal, rollback, and garbage collection remain powers of the host deployment system.
 
-Intlify consumes actor identity and authorization from the surrounding development, CI, TMS, or organizational system rather than becoming an identity provider. Store adapters enforce approval, selection, revocation, and publication authority; builds verify applicable evidence and decisions; and the production Localization Execution Layer receives neither credentials nor governance power. Exact roles, scopes, signatures, and evidence schemas belong to the synchronization and governance design.
+Intlify consumes actor identity and authorization from the surrounding development, CI, TMS, or organizational system rather than becoming an identity provider. Store adapters enforce approval, selection, revocation, and publication authority; builds verify applicable evidence and decisions; and the production Localization Execution Layer receives neither credentials nor governance power.
 
 ## Developer, Editor, and AI-Agent Tooling
 
@@ -861,7 +859,7 @@ An inspect or explain query reports the dependency path responsible for work, fo
 
 Host types are not the cross-platform semantic model. Generated bindings lower host-language values into a versioned language-neutral `MessageValue` and `ParameterSpecification` model before MF2 evaluation. The portable model is closed and explicit enough to preserve numeric, temporal, selector, missing-value, and function behavior across languages without relying on implicit host coercion.
 
-Functions have versioned identities, checked inputs and options, declared locale-service requirements, and defined failure classifications. Localized MF2 can select only admitted functions and never supplies implementation code. Platform-specific values or functions are explicit Target Profile capabilities; a message that depends on one is not portable to an incompatible target. Exact value families, ranges, encodings, function behavior, and extension rules belong to the logical localization execution specification in 023; physical Runtime and target bindings implement the applicable interfaces.
+Functions have versioned identities, checked inputs and options, declared locale-service requirements, and defined failure classifications. Localized MF2 can select only admitted functions and never supplies implementation code. Platform-specific values or functions are explicit Target Profile capabilities; a message that depends on one is not portable to an incompatible target.
 
 ## Localization Execution Model Summary
 
@@ -896,7 +894,7 @@ The application, framework, HTTP layer, or platform obtains user or request loca
 
 For runtime-backed paths, the Runtime Manifest records supported requested locales, the locale-negotiation profile revision, and a deterministic map from each requested locale and Delivery Unit to an ordered set of exact artifact references for its Target Profile. Across a Release, target artifact partitioning is modeled as `Requested Locale × Target Profile × Delivery Unit -> ordered artifact references`. Once a locale is selected, generated bindings and Message Handles identify the required Delivery Units, and execution loads or reuses only their referenced artifacts. One requested locale may therefore use multiple feature, route, shared, or fallback-materialized artifacts; execution is not defined as loading one monolithic locale artifact. Ahead-of-time paths encode the equivalent locale, target, delivery placement, and selected-definition bindings into generated code, native resource identifiers, data sections, or package metadata. In either path, each selected record retains its definition locale for language-sensitive evaluation and production execution never searches another locale definition.
 
-An Intlify Runtime Engine and locale-bound Localizer are the reference physical model described in [027](./archive/027-intlify-reference-runtime-design.md). A target-native path may replace that physical engine only when its exporter, adapter, capabilities, and conformance evidence preserve the same logical responsibilities.
+A target-native path may replace the physical engine only when its exporter, adapter, capabilities, and conformance evidence preserve the same logical responsibilities.
 
 ## Language and Target Strategy
 
@@ -994,7 +992,7 @@ No command in this table is reserved merely by appearing here. The fixed propert
 
 Intlify uses bounded trust and least authority. Trust is never inferred merely because data came from source control, a package, a configured Provider, a TMS, an AI agent, or a previously successful build. The resolved project profile pins the applicable trust roots, actor and adapter identities, policy revisions, allowed provenance, signatures or integrity requirements, and resource limits. Trust delegation is explicit and cannot silently expand across package, project, Store, target, Release, or deployment boundaries.
 
-Each operation and integration admits only the inputs and powers it needs. Producers can describe source but cannot approve localization; Providers can supply candidates but cannot select them; reviewers cannot publish unless separately authorized; builds can verify decisions but cannot invent them; Runtimes can execution-admit and execute one deployment-selected Release but cannot synchronize, approve, or deploy. Component designs define exact credentials, signatures, role scopes, and audit records while preserving this separation.
+Each operation and integration admits only the inputs and powers it needs. Producers can describe source but cannot approve localization; Providers can supply candidates but cannot select them; reviewers cannot publish unless separately authorized; builds can verify decisions but cannot invent them; Runtimes can execution-admit and execute one deployment-selected Release but cannot synchronize, approve, or deploy.
 
 Credential boundaries are purpose-specific. Synchronization holds only the Provider/TMS access needed for candidate acquisition; Governance holds review, approval, selection, or revocation authority; Release publication holds repository publication and signing authority; deployment activation and artifact delivery use host deployment, repository, CDN, or application credentials. Compiler and Release Assembly transactions consume pinned inputs and verification material without Provider/TMS or governance-mutation credentials. A target execution integration may use application-owned delivery access to fetch exact Release artifacts, but that access grants no candidate-generation, approval, selection, or publication authority.
 
