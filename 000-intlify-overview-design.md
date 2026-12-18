@@ -222,7 +222,7 @@ Each principle has a name, a statement, a rationale, and implications. The key w
 
 > **Localization, Compiled.**
 >
-> **The Source-First Localization Compiler**
+> **The Source-First Locale Compiler**
 >
 > Write messages naturally in your application. Compile validated localization across web, mobile, and native systems—without hand-maintained catalogs.
 
