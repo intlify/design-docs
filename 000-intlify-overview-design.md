@@ -206,21 +206,21 @@ The `ox-mf2` parser and semantic foundations are shared across compiler, formatt
 
 ### Synchronize explicitly; build and execute from admitted artifacts
 
-Localization Sync is the explicit Provider/TMS network and credential boundary. It consumes one or more compatible, group-scoped `LocalizationRequirementPlan` values, compares them with one pinned base Translation Store snapshot, derives the missing, stale, or explicitly refreshed non-source-equal Provider-work subset, communicates with Providers or TMS systems for that subset, validates candidates, and publishes technically valid candidates through an authorized Store publication transaction. Localization Governance is a separate authority boundary that publishes approval, rejection, selection, supersession, or revocation evidence through its own authorized Store transaction.
+Localization synchronization is the explicit network and credential boundary for Providers and TMS systems. It starts from the application's finite localization requirements and one pinned Translation Store snapshot, asks Providers only for the requirements that are missing, stale, or explicitly refreshed and whose requested locale differs from the source locale, validates what they return, and publishes technically valid candidates through an authorized Store transaction. Localization governance is a separate authority boundary: it approves, rejects, selects, supersedes, or revokes through its own authorized Store transaction.
 
-These are not the only networked product operations. Release publication, deployment activation, and target-artifact delivery use separate host repositories, credentials, and least-authority integrations. A normal application build pins one immutable Store snapshot and verifies its applicable evidence and decisions without live Provider/TMS access or governance mutation authority. It may obtain already admitted inputs through an ordinary artifact repository or cache. Production localization execution receives only outputs named by one immutable `ReleaseSnapshot`; it may retrieve those outputs through application-owned delivery infrastructure but never contacts a Provider or TMS while rendering.
+Release publication, deployment activation, and the delivery of target artifacts are networked too, but they use separate repositories, credentials, and least-authority integrations. A normal application build pins one immutable Store snapshot and verifies the evidence and decisions it needs without live Provider or TMS access and without governance authority. Production localization execution receives only the outputs of one immutable Release. It may fetch them through application-owned delivery infrastructure, but it never contacts a Provider or TMS while rendering.
 
-The Requirement Plan records every reachable Intent revision × requested-locale requirement, its target and delivery applicability, coverage mode, and whether it has a compiler-derived source-fulfillment path. It is a Store-independent statement of demand: current freshness, source admission, approval, selection, and localized-artifact satisfaction are evaluated only by comparing the plan and applicable source evidence with one exact Translation Store snapshot. Message locale fallback does not erase direct localization demand. A requested locale equal to an Intent's source locale remains in the plan as source-equal and creates no Provider work, but any separately required source approval is still verified before selection. Coverage policy decides whether a missing direct definition blocks Release Assembly or remains visible localization debt while an approved fallback is allowed.
+The localization requirements record every reachable Intent revision for every requested locale, independently of the Store. Whether a requirement is satisfied, approved, or selected is decided only by comparing the requirements with one exact Store snapshot. Message locale fallback does not erase direct demand. A requirement whose requested locale is the source locale stays in the requirements and creates no Provider work, and coverage policy decides whether a missing direct definition blocks a Release or remains visible localization debt while an approved fallback is used.
 
 ### Providers propose; Intlify validates and policy approves
 
-A Provider returns localization candidates. It does not gain authority to publish production artifacts merely because it is an AI model, TMS, MT engine, or human adapter.
+A Provider returns candidates. Being an AI model, a TMS, a machine-translation engine, or a human adapter gives it no authority to publish production artifacts.
 
-MF2, parameter, and integrity validation determine whether a technically valid candidate can become a stored `LocalizedMessageArtifact`. Its `ContentDigest` identifies canonical message content, while its `ArtifactDigest` identifies the complete immutable candidate envelope, including its Intent revision, definition locale, required capabilities, and provenance reference. Deterministic policy evaluation and approval are separate governance evidence that declares the exact content or artifact identity and scope it covers. Only an artifact with the provenance and evidence required by the pinned project policy is eligible for selection. Synchronization may preflight configured targets, while the Target Exporter owns final target-capability admission.
+Validation of MF2, parameters, and integrity decides whether a candidate is technically valid and can be stored. A stored candidate is identified both by its message content and by its complete immutable envelope, which binds that content to its Intent revision, definition locale, required capabilities, and provenance. Policy evaluation and approval are separate governance evidence that names the exact content or candidate and the scope it covers. Only a candidate with the evidence that the pinned project policy requires can be selected. Synchronization may check targets early, but the target exporter makes the final capability decision.
 
-Validation produces evidence; policy defines which evidence is required; an authorized approval makes the artifact selectable. Linguistic, cultural, legal, and product judgment remains an explicit human or organizational responsibility when policy requires it.
+Validation produces evidence; policy defines which evidence is required; an authorized approval makes a candidate selectable. Linguistic, cultural, legal, and product judgment remains a human or organizational responsibility where policy requires it.
 
-Eligibility does not choose among multiple selectable candidates. Localization governance owns an immutable Selection Decision that, within one versioned Selection Scope, binds one Intent revision and candidate definition locale to one exact `ArtifactDigest`. Automatic policy or an authorized reviewer may create that decision, but a Provider and the application build may not. The build resolves the Selection Scope from its pinned project profile, verifies the decision from its pinned Store snapshot, and materializes it into the final bundle plan.
+Eligibility does not choose among several selectable candidates. Governance records an immutable selection that binds one Intent revision and candidate definition locale to one exact candidate within one versioned governance scope. Automatic policy or an authorized reviewer may make that selection; a Provider and the application build may not. The build verifies the selection in its pinned Store snapshot and uses it.
 
 ### Language-neutral core, producer-specific authoring
 
@@ -244,11 +244,11 @@ When an Intent disappears from the active application or library graph, future r
 
 ### Immutable snapshots make publication explicit
 
-Candidate acquisition, validation, approval, build generation, and deployment do not mutate one live catalog in place. Store transactions publish complete immutable Translation Store snapshots. Release Assembly creates an immutable `ReleaseSnapshot`, and a later publication transaction exposes its manifest together with an immutable `ReleasePublicationRecord`. A failed synchronization, export, or publication leaves the previously visible Store or Release repository view unchanged.
+Candidate acquisition, validation, approval, build, and deployment never change one live catalog in place. Store transactions publish complete immutable Translation Store snapshots. A Release is assembled as one immutable whole, and publishing it exposes it together with an immutable record of the publication. A failed synchronization, export, or publication leaves the previously visible Store or Release unchanged.
 
-Store publication, message eligibility and selection, Release Assembly, Release publication, deployment activation, and execution admission are distinct states. A Store snapshot may contain technically valid but unapproved artifacts. Applicable evidence makes an artifact selectable, and at most one active Selection Decision per Selection Scope, Intent revision, and candidate definition locale makes an exact selectable localized artifact selected in that snapshot. A compiler-derived source artifact has no competing candidate for an exact Intent revision: source-admission policy and any required source `ApprovalRecord` make it selectable, after which the Linker selects it deterministically and records its `ArtifactDigest` in the bundle plan. Release Assembly binds that choice to capability-admitted outputs under pinned inputs. Production publication separately checks an exact authorized revocation view and records that identity in a `ReleasePublicationRecord`. A later override, supersession, review decision, or revocation publishes new immutable evidence or snapshots without rewriting artifact history.
+Storing a candidate, making it selectable, selecting it, assembling a Release, publishing it, activating a deployment, and admitting it for execution are distinct states. A source message derived by the compiler has no competing candidates: once source-admission policy is satisfied, the Linker selects it deterministically.
 
-A historical Store snapshot remains reproducible: a deterministic Release Assembly over that exact snapshot can recreate its previous output. Revocation instead invalidates affected selection in subsequent Store snapshots and prevents an affected artifact from being publication-admitted against a revocation view that already contains that revocation. Publication admission is relative to the exact authorized view recorded in its `ReleasePublicationRecord`; a later revocation, including one concurrent with publication, becomes an impact on existing or in-flight publication that requires replacement or deployment-owned withdrawal. It does not rewrite historical Store snapshots, assembled Release snapshots, publication records, or deployed Releases.
+History is not rewritten. A later override, supersession, review decision, or revocation publishes new immutable evidence or snapshots. Revocation invalidates the affected selection in later snapshots and blocks new publication of the affected content; it does not alter historical snapshots, assembled Releases, publication records, or deployed Releases. Removing revoked content from production requires a replacement Release or a withdrawal by the deployment system. A historical Store snapshot stays reproducible.
 
 ### Versioned specifications admit compatibility explicitly
 
@@ -420,45 +420,27 @@ Findings share one shape. The CLI, editors, agents, the build, and the runtime m
 
 ### Localization synchronization and governance workflows
 
-Synchronization owns networked and potentially non-deterministic candidate acquisition.
-
-Requirement planning happens before remote synchronization. The Message Linker core therefore has two deterministic operations: conceptual `plan_requirements` before synchronization and `link_outputs` after a Store snapshot exists. Conceptually:
+Synchronization owns networked and possibly non-deterministic candidate acquisition. Requirement planning happens before it: the Message Linker deterministically plans the finite localization requirements before synchronization, and links outputs after a Store snapshot exists.
 
 ```text
-application and library source/reference artifacts
-  + prebuilt Library Manifests
-  + Localization Project Profile
-  + selected Deployment Compatibility Group
-  -> plan localization requirements
-  -> one group-scoped LocalizationRequirementPlan with every reachable requirement,
-     coverage mode, applicability, and source-equal fulfillment paths
-pinned base TranslationStoreSnapshot --------------------+
-explicit refresh request --------------------------------+-> evaluate snapshot-bound satisfaction
-  -> explicit synchronization
-  -> derive finite missing, stale, or refreshed non-source-equal Provider work
-  -> call configured Provider or TMS adapter
-  -> parse and validate returned MF2
-  -> validate parameters, integrity, provenance, and machine-checkable constraints
-  -> derive required capabilities and optionally preflight Target Profiles
-  -> stage immutable LocalizedMessageArtifacts
+application and library source and references
+  + resolved project configuration
+  -> plan the localization requirements
+pinned base Translation Store snapshot
+  -> evaluate which requirements are already satisfied
+  -> explicit synchronization of the missing, stale, or refreshed work
+  -> Provider or TMS adapter
+  -> validate MF2, parameters, integrity, provenance, and checkable constraints
   -> publish technically valid candidates through an authorized Store transaction
-  -> run a separate automatic or human governance workflow when applicable
-  -> attach ApprovalRecord, RejectionRecord, supersession, or RevocationRecord evidence when authorized
-  -> publish a scoped automatic or authorized Selection Decision when chosen
-  -> atomically publish a new TranslationStoreSnapshot for each Store transaction
+  -> separate governance: approve, reject, select, supersede, or revoke
+  -> every Store transaction publishes a new immutable snapshot
 ```
-
-`plan_requirements` consumes exactly one selected Deployment Compatibility Group and emits exactly one Store-independent plan for that group. A higher-level synchronization orchestration may accept multiple plans only when they belong to the same project and Selection Scope, use the same Store lineage and pinned base snapshot, and have compatible Provider and governance inputs. The orchestration may deduplicate Provider work for the same Intent revision and requested locale only when the source revision, semantic context, Glossary Set, Provider routing, and other localization-relevant policy inputs are equivalent. It retains every originating group, target, and delivery-applicability edge. This aggregation is a snapshot-bound synchronization view, not a merged authoritative Requirement Plan or shared Release boundary.
 
 A development tool may offer synchronization as an explicit, opt-in convenience, but it keeps the same validation rules and independent governance authority checks. Normal development, test, and build workflows never invoke Provider or TMS services or perform governance mutations unexpectedly.
 
-Synchronization derives Provider work only from requirements in the plan and their evaluation against one pinned base Store snapshot. The derived satisfaction result and Provider-work subset are snapshot-bound views, not fields of the Store-independent Requirement Plan. Synchronization does not decide final message locale fallback selection, silently broaden the reachable application graph, or make one target-specific wording variant for the same Intent revision and requested locale.
+Synchronization derives Provider work only from the planned requirements and one pinned base snapshot. It does not choose message locale fallback, widen the reachable application graph, or create target-specific wording for the same Intent revision and requested locale. A requirement whose requested locale is the source locale creates no Provider work. A stale plan never triggers synchronization implicitly. Synchronization keeps seeking direct localization even when policy allows a fallback, and direct-required demand remains a blocking build requirement.
 
-The plan identifies reachable Intent revisions, requested locales, target applicability, delivery units, applicable policy inputs, source-equal fulfillment paths, and whether direct localization is required or policy permits fallback during Release Assembly. It does not record Store-dependent satisfaction or select a definition locale. A direct request equal to the Intent's source locale remains in the plan with a compiler-derived source-fulfillment path and is excluded from Provider work, while any required source-admission evidence is evaluated separately. A normal build recomputes and validates the plan against current source and profile inputs, then evaluates it against the build's pinned Store snapshot. A stale plan never triggers implicit synchronization.
-
-Synchronization continues to seek missing direct-localization demand even when policy permits fallback during Release Assembly. If no direct artifact exists, the Linker may select an approved fallback according to coverage policy while retaining an explainable coverage-debt Finding. Direct-required demand remains a blocking build requirement.
-
-Technically valid artifacts may be published before human approval so that review can be asynchronous. Candidate validation cannot approve or select its own result. Store publication makes an artifact visible; applicable validation and approval evidence makes it selectable. A separate Localization Governance workflow then publishes one active Selection Decision per Selection Scope, Intent revision, and candidate definition locale when a candidate is chosen. Automatic policy may orchestrate candidate publication, evidence, and selection together only when its actor independently holds each required authority, while a later human Review Decision, override, supersession, or revocation produces a new immutable snapshot. A publisher commits exact artifacts and decisions atomically but cannot alter them implicitly.
+Technically valid candidates may be stored before human approval so that review can be asynchronous. Validation cannot approve or select its own result. Storing makes a candidate visible, evidence makes it selectable, and a separate governance decision selects it. Automatic policy may perform several of these steps together only when its actor independently holds each required authority. A later review, override, supersession, or revocation produces a new immutable snapshot.
 
 ### Deterministic build, link, and export area
 
@@ -615,35 +597,29 @@ An arbitrary dynamic source prevents extraction, translation coverage, parameter
 ```text
 application and library source
   -> host-specific producers
-  -> MessageIntentArtifact + MessageReferenceArtifact
-  -> compiler-derived SourceLocaleMessageArtifact ----------+
-prebuilt LibraryManifest artifacts --------------------+
-resolved LocalizationProjectProfile ------------------+
-selected DeploymentCompatibilityGroup ----------------+-> compose final application graph
-  -> one group-scoped LocalizationRequirementPlan for all reachable requirements and coverage modes
-pinned base TranslationStoreSnapshot -----------------+-> evaluate current localized-artifact satisfaction
-  -> derive the snapshot-bound Provider-work subset
-  -> explicit synchronization
-  -> Provider / TMS candidate acquisition
-  -> Candidate Validation: MF2 + parameter + integrity checks
-  -> technically valid LocalizedMessageArtifact
-  -> authorized candidate Store Publication before approval when policy permits
-  -> atomic TranslationStoreSnapshot N
+  -> Message Intents and references
+  -> compiler-derived source-locale messages
+  + resolved project configuration
+  -> localization requirements for every reachable Intent revision × requested locale
+pinned base Translation Store snapshot
+  -> evaluate which requirements are satisfied
+  -> derive the Provider work: missing, stale, or refreshed, never the source locale
+  -> explicit synchronization through Provider or TMS adapters
+  -> validate MF2, parameters, and integrity
+  -> store technically valid candidates, before approval when policy permits
+  -> new immutable Store snapshot
 
-TranslationStoreSnapshot N + compiler-derived source-artifact evidence
-  + authorized reviewer or policy actor
-  -> separate Localization Governance workflow
-  -> review or deterministic policy evaluation
-  -> ApprovalRecord / RejectionRecord / SelectionDecision / supersession / RevocationRecord evidence
-  -> authorized governance Store Publication
-  -> atomic TranslationStoreSnapshot N+1
+Store snapshot + authorized reviewer or policy actor
+  -> separate governance: review or deterministic policy
+  -> approval, rejection, selection, supersession, or revocation evidence
+  -> new immutable Store snapshot
 ```
 
-The Requirement Plan retains every reachable Intent revision × requested locale requirement for exactly one selected Deployment Compatibility Group, including source-equal requirements with a compiler-derived source-fulfillment path. It remains independent of the Translation Store. Synchronization compares it with one pinned base Store snapshot and derives a smaller snapshot-bound Provider-work subset containing only missing, changed, stale, explicitly refreshed, or policy-invalid direct-localization demand. Source-equal requirements create no Provider work but remain visible in planning and explanation, and any required source approval remains a separate governance input. A compatible multi-plan synchronization may deduplicate equivalent Provider work under the rules above while preserving the originating group, target, and delivery applicability of every requirement.
+The localization requirements are independent of the Store and keep every reachable Intent revision × requested locale, including those met by the source message. Synchronization compares them with one pinned base snapshot and asks Providers only for missing, changed, stale, explicitly refreshed, or policy-invalid direct demand.
 
-A technically valid localized candidate may be stored before approval. It becomes selectable only when pinned governance rules find all required evidence in the snapshot, and it becomes selected only through the active `SelectionDecision` for the applicable Selection Scope. Fallback-allowed demand remains visible coverage debt until a direct artifact is selected.
+A technically valid candidate may be stored before approval. It becomes selectable only when the pinned governance rules find the required evidence, and selected only through an explicit selection. Demand that may fall back remains visible coverage debt until a direct candidate is selected.
 
-Library-supplied localized candidates do not form a second build authority. An explicit import or synchronization operation validates them under application trust policy and publishes technically valid candidates into the application's Translation Store. Localization Governance separately supplies any required approval and Selection Decision; one trusted tool may orchestrate both workflows only with their independent powers. Compiler-derived library source artifacts instead compose directly under the application's source trust and admission rules.
+Localized candidates supplied by a library do not form a second authority. An explicit import or synchronization validates them under application trust policy and stores them in the application's Translation Store, and governance supplies any approval and selection. Source messages of a library compose directly under the application's source trust and admission rules.
 
 ### Normal application build
 
@@ -738,13 +714,9 @@ These artifacts and their specifications must be:
 
 ### Source-locale lifecycle
 
-`MessageIntentArtifact` is the source of truth for the source-locale message. The compiler deterministically derives a `SourceLocaleMessageArtifact` for the Intent revision and source locale.
+The Message Intent is the source of truth for its source-locale message. The compiler derives the source-locale message of each Intent revision deterministically. It is never translated through a Provider or maintained by hand in the Translation Store. It is regenerated from source and takes part in the same checked fallback and release path as localized messages, without pretending to come from a Provider.
 
-The source-locale artifact is not translated through a Provider or manually maintained in the Translation Store. It is regenerated from source and participates in the same checked message-locale-fallback and release path as localized artifacts without pretending that source text came from a Provider. Its payload remains a compiler input rather than a stored localization candidate.
-
-Project policy may treat authenticated source and code-review provenance as the default source approval, or it may require a separate wording review. A separate review publishes an `ApprovalRecord` bound to the exact source `ArtifactDigest` and applicable policy scope. Localization Governance can publish that evidence by `ArtifactDigest` in the Store snapshot without storing the source payload. A source change creates new content and artifact identities and makes prior approval inapplicable. Compiler-derived source artifacts therefore bypass the localized candidate's `stored` state but must still satisfy source-admission policy before they are selectable.
-
-A source artifact never receives a `SelectionDecision`: for one Intent revision and its source locale, its content is deterministic and exact. The Linker chooses it only after verifying source admission, then records that resolved `ArtifactDigest` in the `MessageBundlePlan` and `ReleaseSnapshot`. For a localized definition, the Linker instead verifies the active scoped `SelectionDecision` and records its selected `ArtifactDigest`.
+Project policy may treat authenticated source and code review as the default source approval, or it may require a separate wording review, recorded as approval evidence for the exact source message. A source change creates a new message identity, and earlier approval no longer applies. A source message is never the subject of a governance selection: for one Intent revision and its source locale its content is exact, and the Linker chooses it once source admission is verified.
 
 ### Intent identity and revision
 
@@ -789,15 +761,15 @@ The build must consume a stable, complete snapshot. It must not rely on eventual
 
 ### Atomic Store publication
 
-Each authorized synchronization or governance Store transaction publishes one immutable `TranslationStoreSnapshot` atomically. A failed publication leaves the previously visible snapshot unchanged, and a build pins one exact snapshot rather than following a changing view during compilation. Local, remote, and TMS-backed stores may use different physical protocols as long as readers never observe a partial snapshot or silent last-write-wins result.
+Each authorized synchronization or governance transaction publishes one immutable Translation Store snapshot atomically. A failed publication leaves the previously visible snapshot unchanged, and a build pins one exact snapshot rather than following a changing view. Local, remote, and TMS-backed Stores may use different protocols as long as readers never observe a partial snapshot or a silent last-write-wins result.
 
-A snapshot may contain technically valid artifacts without approval and multiple historical or competing candidates for the same Intent revision and candidate definition locale. Those artifacts are stored for inspection and review but remain unselectable until applicable evidence is published. Eligibility alone does not choose a winner: within each Selection Scope, one active Selection Decision for the Intent revision and candidate definition locale in the same or a later snapshot identifies the selected `ArtifactDigest`.
+A snapshot may contain unapproved candidates and several historical or competing candidates for the same Intent revision and definition locale. They are kept for inspection and review but are not used until the required evidence exists, and at most one of them is selected for an Intent revision and definition locale within one governance scope.
 
 ### Human review
 
-Human-authored localized messages use the same candidate and validation path as any other localized supply source. Compiler-derived source messages remain source artifacts, but Localization Governance can review their exact `ArtifactDigest` when project policy requires separate source wording review. A positive decision publishes an `ApprovalRecord`; a negative decision publishes a `RejectionRecord`. Both are separate immutable evidence bound to exact content or artifact identity, explicit scope, provenance conditions, and applicable policy inputs, and neither mutates the message payload. An authorized reviewer can approve content and, when separately authorized, publish a Selection Decision that supersedes an earlier automatic or human choice. A later policy change can stale review evidence without pretending that the message bytes or Intent semantics changed.
+Human-authored translations use the same candidate and validation path as every other source of translations. Review outcomes, approvals and rejections, are separate immutable evidence bound to exact content and scope; they never change the message itself. An authorized reviewer can approve content and, when separately authorized, change the selection. A later policy change can make earlier review evidence stale without pretending that the message or its Intent changed.
 
-Revocation is also new immutable evidence. Publishing a `RevocationRecord` creates a new Store snapshot in which the affected artifact or supporting evidence is no longer eligible and any active Selection Decision that depends on it is invalid. The artifact, old evidence, decisions, and old snapshots remain immutable for audit. A publication check fails when its exact authorized revocation view already contains the applicable revocation; a revocation committed after that check becomes traceable impact on existing or in-flight publications. Neither case rewrites historical snapshots, publication records, or existing Releases.
+Revocation is also new immutable evidence. In the next Store snapshot the affected candidate or evidence is no longer eligible, and any selection that depends on it is invalid. Old evidence, decisions, and snapshots remain for audit. A revocation known before a publication blocks it; a revocation after a publication is traced to the publications it affects.
 
 ### Authority and permissions
 
@@ -941,33 +913,21 @@ Package and Intent identity prevent collisions when multiple library versions co
 
 ## Release Assembly and Deployment
 
-Each Target Exporter produces a complete, capability-admitted output set for one Target Profile. Host build integration then invokes Release Assembly after all outputs in one deployment compatibility group are available. Release Assembly creates one immutable `ReleaseSnapshot` over the pinned project and Store inputs, source-locale artifacts, Message Bundle Plan, generated bindings, one or more Target Profile output sets, manifests, semantic specifications, and applicable Runtime ABIs or native resource profiles.
+Each target exporter produces a complete, capability-admitted output set for one target. The build then assembles one immutable Release over its pinned inputs: the project configuration, the Store snapshot, the source messages, the selected definitions, the generated bindings, the target outputs, and the specifications they depend on. Targets whose outputs must stay consistent with each other, such as server and client output that hydrate together, are assembled into one Release; independently built applications may use separate Releases.
 
-The Release lifecycle has five distinct operations and owners:
+The Release lifecycle has distinct operations with distinct owners:
 
-| Operation | Owner and responsibility |
-| --- | --- |
-| Release Assembly | Locale Compiler transaction and build actor create one immutable `ReleaseSnapshot` and its complete target output sets |
-| Release publication | An authorized publisher uses an Intlify publication integration to check the latest obtainable authorized revocation view immediately before manifest visibility and atomically publish the manifest with a `ReleasePublicationRecord` naming that exact view |
-| Deployment activation | The host deployment system verifies the applicable `ReleasePublicationRecord` and activates a CDN pointer, server deployment, application package, or equivalent application Release reference |
-| Execution admission | A Runtime verifies the deployment-selected Release at load time, or an ahead-of-time exporter, package, or application admission step discharges the equivalent compatibility and integrity checks statically |
-| Withdrawal, rollback, and garbage collection | The host deployment system deactivates or replaces a Release and eventually removes retained artifacts according to its deployment policy |
+- **assembly**: the build creates the immutable Release;
+- **publication**: an authorized publisher makes the complete Release visible in a configured repository, together with an immutable record of what was published and which revocations were checked;
+- **deployment activation**: the host deployment system verifies the publication and activates the Release;
+- **execution admission**: the runtime, or an ahead-of-time packaging step, verifies compatibility and integrity before execution; and
+- **withdrawal, rollback, and garbage collection**: the host deployment system deactivates, replaces, and eventually removes Releases.
 
-Store publication and Release publication are each atomic inside their own authority, repository, and transaction boundary. Atomic Release publication means that consumers of the configured release repository observe either the complete previous Release or the complete new Release: artifacts are published and verified before its manifest and `ReleasePublicationRecord` become visible together. The successful transaction creates that record; a failed transaction exposes neither as a newly publication-admitted Release. One `ReleaseSnapshot` may have multiple records for different repositories, namespaces, or environments. Publication does not mean that application deployment has been activated, and a publication record contains no mutable activation state. Intlify does not require a distributed transaction spanning the Translation Store, application build, artifact upload, Release publication, revocation authority, and deployment system. A Release pins one already-published Store snapshot; failure in later Release Assembly, publication, or deployment does not roll back or mutate that Store snapshot.
+Store publication and Release publication are each atomic within their own repository: readers observe either the complete previous state or the complete new one. Intlify does not require a distributed transaction across the Store, the build, artifact upload, Release publication, revocation, and deployment. A failure in a later step never rolls back or changes an already published Store snapshot.
 
-Release Assembly and new production Release publication have different time semantics. Assembly remains deterministic for its pinned inputs and may reproduce an output from a historical Store snapshot. Immediately before making a new production Release manifest visible, the publication integration resolves the latest authorized revocation view it can obtain, re-evaluates every included source or localized artifact and its supporting evidence against that exact view, and records the view identity in the `ReleasePublicationRecord`. An artifact already ineligible under that view blocks publication even when the Release was assembled reproducibly from an older Store snapshot. Publication-admitted therefore means admitted relative to the exact recorded view, not guaranteed admissible against every later view. This check belongs to publication integration rather than Compiler or Release Assembly and requires no Provider/TMS access.
+Handles, native references, manifests, and locale data from different Releases are never combined; runtime admission or checked package composition prevents it. Intlify does not own a project's CDN, application store, artifact repository, or deployment orchestrator. It provides publication integrations, immutable artifact naming, integrity data, compatibility admission, and the Release needed for a consistent rollout.
 
-No core invariant requires a distributed transaction with the revocation authority. A revocation committed after the recorded check, including during the check-to-repository-commit interval, becomes an impact on an existing or in-flight publication and drives a replacement Release or deployment-owned withdrawal. An integration may optionally offer fenced publication through compare-and-swap against a revocation head, a short-lived admission token, or a shared transaction, but those stronger mechanisms are deployment capabilities rather than a universal Intlify requirement.
-
-The compatibility group follows deployment coupling rather than product family: Browser and SSR outputs that must hydrate consistently may share a Release snapshot, while independently built Web and mobile applications may use separate snapshots. It is one compatibility and Release Assembly boundary, not a requirement for simultaneous physical activation. A host may preserve version consistency through an atomic pointer switch, version routing, dual serving, or an application package. In particular, an SSR response must route the Browser assets from the matching Release rather than combine independently active server and client outputs. Hydration coupling requires Release Assembly evidence that the applicable profiles preserve the same effective locale, selected definition, and logical initial-render text or parts; common physical engines are not required. A Release snapshot is a localization release manifest, not the application's complete deployment manifest.
-
-Intlify does not own a project's CDN, application store, artifact repository, or deployment orchestrator. It provides publication integrations, immutable artifact naming, integrity data, compatibility admission, revocation-impact queries, and the Release snapshot needed for a consistent rollout. The host deployment system activates, withdraws, rolls back, and eventually garbage-collects a published Release. Runtime admission or statically checked package composition prevents handles, native references, manifests, or locale artifacts from different releases from being combined.
-
-Packaged mobile and native applications may obtain this atomicity from the application package itself. Web, server, OTA, and remotely loaded locale deployments use versioned release namespaces and activate the manifest last. Previous releases remain addressable long enough for rollback and already-running clients, then may be garbage-collected by deployment policy.
-
-A target may support a localization-only Release when its generated bindings, source graph, Intent revisions, Target Profile, and compatibility inputs are unchanged. The build still recomputes planning, linking, and admission for changed locale artifacts; reuses only digest-identical compatible outputs; re-exports affected requested locales and delivery units; and assembles a new immutable `ReleaseSnapshot`. It never overwrites locale data inside an existing Release identity. Targets whose packaging or native resource model couples code and locale data continue to require a full application release.
-
-Approval revocation publishes a new Store snapshot, invalidates the affected selection in subsequent Store snapshots, blocks the artifact from publication against any revocation view containing it, and can be traced through `ReleasePublicationRecord` values to existing or in-flight publications that already contain it. It does not change historical selection, prevent deterministic reproduction from an old pinned snapshot, or mutate an immutable publication record or deployed Release. Removing revoked content from production requires a replacement Release or a deployment-owned withdrawal and rollback. Offline or packaged clients cannot be revoked immediately without an application or resource update. Online revocation checks are not part of the core production execution path; each new production publication records the exact authorized view it checked instead.
+A localization-only Release is possible when a target's generated code is unchanged: the build recomputes planning, linking, and admission for the changed locale data and assembles a new immutable Release. It never overwrites locale data inside an existing Release. Revocation is handled by publishing new evidence and a replacement Release, or by a withdrawal owned by the deployment system; offline or packaged clients cannot be revoked without an update.
 
 ## Operations Kept Apart
 
@@ -1000,38 +960,29 @@ Credential boundaries are purpose-specific. Synchronization holds only the Provi
 
 ## Failure and Diagnostic Model
 
-Intlify should make localization failures early and actionable.
+Intlify makes localization failures early and actionable.
 
 | Situation | Required behavior |
 | --- | --- |
-| Known UI sink with unanalyzable value | Compile diagnostic with an explicit-authoring suggestion |
-| Dynamic message identity outside a provable finite set | Compile Finding that requests static declarations or an explicit bounded-reference declaration; no hidden runtime translation |
-| Message definition unreachable from application, library-export, or other declared roots | Prune it normally; a project may enable an optional unused or orphaned-authoring lint Finding, but unreachability alone does not block Release Assembly or publication |
-| Reachable required reference with no resolvable message definition | Blocking linker/build Finding with the reference and dependency cause |
-| Invalid source or target MF2 | Parser/semantic finding with mapped source or artifact evidence |
-| Missing or unexpected parameter | Compile/export diagnostic where provable; typed runtime failure only for unchecked external calls |
-| Target Profile cannot resolve exactly one effective default requested locale inside its supported subset | Configuration Finding identifying the project default, target override, and supported subset; no Release Assembly for that group |
-| Missing direct localized artifact | Blocking build finding when direct-required; otherwise approved fallback plus an explicit coverage-debt finding |
-| Missing, stale, or invalid Selection Decision | Build diagnostic that identifies the candidate, governance decision, and synchronization or review action |
-| Store publication conflict or incomplete transaction | Keep the previous snapshot visible and require retry, replanning, or explicit merge |
-| Unapproved high-risk candidate | Keep the candidate unselectable and fail Release Assembly if no policy-admissible definition remains |
-| Required source-locale approval missing | Development preview may render the exact source artifact only under development-only admission with a typed Finding; strict development and Release Assembly fail closed, and publication admission fails if publication-time verification finds the required evidence invalid |
-| Missing requested-locale definition with configured message locale fallback | Linker materializes the selected definition and retains its definition locale |
-| Unsupported target feature | Export capability error before publishing partial outputs |
-| Hydration-coupled profiles resolve incompatible effective defaults or negotiation results, or cannot guarantee the same initial localization result | Release Assembly error identifying the incompatible target, locale policy, locale service, capability, or data-profile edge |
-| Artifact is revoked in the exact view checked for a new publication | Publication-admission failure identifying the `RevocationRecord` and checked view identity; historical snapshots remain reproducible |
-| Artifact is revoked after its recorded publication check | Revocation-impact Finding identifying affected `ReleasePublicationRecord` values and existing or in-flight publications; replacement or deployment-owned withdrawal is required |
-| Missing, invalid, or destination-mismatched `ReleasePublicationRecord` before deployment activation | Deployment activation failure; do not activate an unproven publication |
-| Mixed-release handle, native reference, manifest, or locale artifact | Execution or package admission failure; never combine releases |
-| Missing deployed handle or incompatible artifact | Target integration failure; no Provider call or invented message locale fallback |
+| Known UI sink with an unanalyzable value | Compile diagnostic with an explicit-authoring suggestion |
+| Dynamic message identity outside a provable finite set | Compile Finding that asks for static declarations or an explicit bounded reference; no hidden runtime translation |
+| Message definition unreachable from the application or a library export | Prune it; an optional lint may report unused authoring, but unreachability alone blocks nothing |
+| Reachable reference with no resolvable message definition | Blocking build Finding with the reference and its dependency cause |
+| Invalid source or translated MF2 | Parser or semantic Finding with mapped source or artifact evidence |
+| Missing or unexpected parameter | Compile or export diagnostic where provable; a typed runtime failure only for unchecked external calls |
+| Missing direct translation | Blocking build Finding when direct translation is required; otherwise an approved fallback with an explicit coverage-debt Finding |
+| Missing requested-locale definition with configured message locale fallback | The Linker materializes the selected definition and keeps its definition locale |
+| Missing, stale, unapproved, or revoked selection | Build diagnostic that names the candidate, the decision, and the synchronization or review action |
+| Required source approval missing | Development may preview the exact source message under a clearly marked development-only admission with a Finding; strict development and Release Assembly fail |
+| Store or Release publication conflict, or an incomplete transaction | Keep the previous state visible and require retry, replanning, or an explicit merge |
+| Unsupported target feature | Export capability error before any partial output is published |
+| Outputs that hydrate together cannot guarantee the same initial result | Release Assembly error that names the incompatible target, locale, or capability |
+| Mixed-release handle, reference, manifest, or locale data | Execution or package admission failure; Releases are never combined |
+| Missing deployed handle or incompatible artifact | Target integration failure; no Provider call and no invented fallback |
 
-Diagnostics should explain not only what failed, but also which producer, Intent revision, locale requirement or coverage mode, Provider/store artifact, policy, approval, rejection, selection, or revocation revision, dependency edge, message locale fallback decision, delivery unit, Target Profile capability, Store snapshot, Release snapshot, publication record, or execution compatibility edge caused it.
+Diagnostics explain not only what failed but which producer, Intent revision, locale requirement, candidate, policy or governance decision, dependency, fallback decision, target capability, snapshot, or Release caused it.
 
-Every applicable problem knowable from the current source and library graph, selected Deployment Compatibility Group, Requirement Plan, pinned Store snapshot, selected or fallback definitions, selected targets, reachable Delivery Units, or generated outputs must block or be reported before Release Assembly completes according to its configured severity. Immutable Store history outside that closure is available to explicit inspect or audit operations rather than becoming default build noise. Publication-view changes, missing publication evidence, deployment corruption, mixed Release data, unavailable external artifacts, or unchecked external runtime calls must fail or be reported explicitly at the earliest publication-admission, deployment-activation, execution-admission, or execution point; they never trigger hidden Provider access, implicit message locale fallback, or silent semantic downgrade.
-
-
-
-
+Every problem knowable from the current source and library graph, the localization requirements, the pinned Store snapshot, the selected definitions, the selected targets, and the generated outputs blocks or is reported before Release Assembly completes, according to its configured severity. Store history outside that scope is available to explicit inspection and audit instead of becoming build noise. Problems that appear only later, such as a newer revocation, missing publication evidence, deployment corruption, mixed Release data, unavailable external artifacts, or unchecked external calls, fail or are reported at the earliest point where they can be detected. They never trigger hidden Provider access, implicit fallback, or silent semantic downgrade.
 
 ## Expected Outcomes
 
