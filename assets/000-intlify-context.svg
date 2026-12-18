@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 760" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Intlify overview: what is outside Intlify and what crosses its boundary</title>
+<desc id="desc">Intlify, a compiler-based localization toolchain with conforming execution integrations, is in the middle. Eight things are outside it, and each exchanges something with it in both directions. Application and library source gives UI text, message declarations, and configuration, and receives findings, suggested edits, and lowered source. Host languages, frameworks, and build systems give host syntax, the dependency graph, and the build invocation, and receive transformed source, bindings, and target outputs. Editors, coding agents, and CI send queries and receive findings, references, and suggested edits. Localization Providers and TMS systems receive work, only in explicit synchronization, and return candidates. Artifact repositories and deployment systems receive immutable Releases and publication records, and give back the Release that deployment activated. Reviewers and policy actors receive stored candidates and their evidence, and give approvals, selections, and revocations. Platform locale services receive number, date, time, and plural operations, and give their results together with locale and time-zone data. The running application and its users give the requested locale and message parameters, and receive text or structured parts.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" class="arrow-fill"/>
+  </marker>
+  <style>
+    .title { fill:#111827; }
+    .subtitle { fill:#4b5563; }
+    .label { fill:#111827; }
+    .muted { fill:#4b5563; }
+    .panel { fill:#ffffff; stroke:#cbd5e1; }
+    .group { fill:#f8fafc; stroke:#cbd5e1; }
+    .sync-group { fill:#fffbeb; stroke:#d97706; }
+    .build-group { fill:#f0fdfa; stroke:#0f766e; }
+    .delivery-group { fill:#faf5ff; stroke:#7c3aed; }
+    .runtime-group { fill:#eff6ff; stroke:#2563eb; }
+    .source { fill:#0369a1; }
+    .explicit { fill:#7c3aed; }
+    .message { fill:#475569; }
+    .producer { fill:#334155; }
+    .specification { fill:#1d4ed8; }
+    .semantic { fill:#0f766e; }
+    .plan { fill:#4f46e5; }
+    .tooling { fill:#e2e8f0; stroke:#94a3b8; }
+    .sync { fill:#b45309; }
+    .candidate { fill:#a16207; }
+    .governance { fill:#9a3412; }
+    .external { fill:#92400e; stroke:#fbbf24; stroke-dasharray:7 5; }
+    .store { fill:#7c2d12; }
+    .build { fill:#0f766e; }
+    .export { fill:#047857; }
+    .output { fill:#475569; }
+    .release { fill:#4338ca; }
+    .publication { fill:#6d28d9; }
+    .activation { fill:#1d4ed8; }
+    .admission { fill:#0f766e; }
+    .adapter { fill:#0369a1; }
+    .runtime { fill:#1d4ed8; }
+    .core { fill:#0f766e; }
+    .result { fill:#334155; }
+    .arrow { stroke:#64748b; }
+    .sync-arrow { stroke:#b45309; }
+    .build-arrow { stroke:#0f766e; }
+    .boundary-line { stroke:#b45309; }
+    .arrow-fill { fill:#64748b; }
+    .white { fill:#ffffff; }
+    .soft-white { fill:#e5e7eb; }
+    .tooling-text { fill:#334155; }
+    @media (prefers-color-scheme: dark) {
+      .title { fill:#f8fafc; }
+      .subtitle { fill:#cbd5e1; }
+      .label { fill:#f1f5f9; }
+      .muted { fill:#cbd5e1; }
+      .panel { fill:#111827; stroke:#475569; }
+      .group { fill:#0f172a; stroke:#475569; }
+      .sync-group { fill:#1c1917; stroke:#f59e0b; }
+      .build-group { fill:#071b1a; stroke:#2dd4bf; }
+      .delivery-group { fill:#1e1233; stroke:#a78bfa; }
+      .runtime-group { fill:#0c1729; stroke:#60a5fa; }
+      .tooling { fill:#1e293b; stroke:#64748b; }
+      .tooling-text { fill:#e2e8f0; }
+      .arrow { stroke:#cbd5e1; }
+      .sync-arrow { stroke:#f59e0b; }
+      .build-arrow { stroke:#2dd4bf; }
+      .arrow-fill { fill:#cbd5e1; }
+    }
+  </style>
+</defs>
+
+<rect x="0" y="0" width="1320" height="760" fill="none"/>
+
+<text x="660" y="42" font-size="24" font-weight="700" text-anchor="middle" class="title">Intlify in its context</text>
+<text x="660" y="70" font-size="13" text-anchor="middle" class="subtitle">What is outside Intlify, and what crosses its boundary in each direction</text>
+
+<!-- Intlify -->
+<rect x="470" y="296" width="380" height="168" rx="14" class="plan"/>
+<text x="660" y="338" font-size="20" font-weight="700" text-anchor="middle" class="white">Intlify</text>
+<text x="660" y="366" font-size="12" text-anchor="middle" class="soft-white">a compiler-based localization toolchain</text>
+<text x="660" y="388" font-size="12" text-anchor="middle" class="soft-white">authoring · synchronization · governance</text>
+<text x="660" y="410" font-size="12" text-anchor="middle" class="soft-white">build · Release assembly</text>
+<text x="660" y="432" font-size="12" text-anchor="middle" class="soft-white">with conforming execution integrations</text>
+
+<!-- Application and library source -->
+<rect x="60" y="110" width="360" height="104" rx="9" class="source"/>
+<text x="240" y="140" font-size="13" font-weight="700" text-anchor="middle" class="white">Application and library source</text>
+<text x="240" y="166" font-size="10.5" text-anchor="middle" class="soft-white">to Intlify: UI text · message declarations · configuration</text>
+<text x="240" y="188" font-size="10.5" text-anchor="middle" class="soft-white">from Intlify: findings · suggested edits · lowered source</text>
+<path d="M 304.7 215.7 L 515.3 294.3" fill="none" class="arrow" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+<!-- Host languages, frameworks, and build systems -->
+<rect x="480" y="110" width="360" height="104" rx="9" class="producer"/>
+<text x="660" y="140" font-size="13" font-weight="700" text-anchor="middle" class="white">Host languages, frameworks, and build systems</text>
+<text x="660" y="166" font-size="10.5" text-anchor="middle" class="soft-white">to Intlify: host syntax · dependency graph · build invocation</text>
+<text x="660" y="188" font-size="10.5" text-anchor="middle" class="soft-white">from Intlify: transformed source · bindings · target outputs</text>
+<path d="M 660.0 219.0 L 660.0 291.0" fill="none" class="arrow" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+<!-- Editors, coding agents, and CI -->
+<rect x="900" y="110" width="360" height="104" rx="9" class="semantic"/>
+<text x="1080" y="140" font-size="13" font-weight="700" text-anchor="middle" class="white">Editors, coding agents, and CI</text>
+<text x="1080" y="166" font-size="10.5" text-anchor="middle" class="soft-white">to Intlify: queries</text>
+<text x="1080" y="188" font-size="10.5" text-anchor="middle" class="soft-white">from Intlify: findings · references · suggested edits</text>
+<path d="M 1015.3 215.7 L 804.7 294.3" fill="none" class="arrow" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+<!-- Localization Providers and TMS systems -->
+<rect x="60" y="328" width="350" height="104" rx="9" class="external" stroke-width="2"/>
+<text x="235" y="358" font-size="13" font-weight="700" text-anchor="middle" class="white">Localization Providers and TMS systems</text>
+<text x="235" y="384" font-size="10.5" text-anchor="middle" class="soft-white">to Intlify: candidates from AI, MT, a TMS, rules, or people</text>
+<text x="235" y="406" font-size="10.5" text-anchor="middle" class="soft-white">from Intlify: work, only in explicit synchronization</text>
+<path d="M 415.0 380.0 L 465.0 380.0" fill="none" class="arrow" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+<!-- Artifact repositories and deployment systems -->
+<rect x="910" y="328" width="350" height="104" rx="9" class="publication"/>
+<text x="1085" y="358" font-size="13" font-weight="700" text-anchor="middle" class="white">Artifact repositories and deployment systems</text>
+<text x="1085" y="384" font-size="10.5" text-anchor="middle" class="soft-white">to Intlify: the Release that deployment activated</text>
+<text x="1085" y="406" font-size="10.5" text-anchor="middle" class="soft-white">from Intlify: immutable Releases · publication records</text>
+<path d="M 905.0 380.0 L 855.0 380.0" fill="none" class="arrow" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+<!-- Reviewers and policy actors -->
+<rect x="60" y="546" width="360" height="104" rx="9" class="governance"/>
+<text x="240" y="576" font-size="13" font-weight="700" text-anchor="middle" class="white">Reviewers and policy actors</text>
+<text x="240" y="602" font-size="10.5" text-anchor="middle" class="soft-white">to Intlify: approvals · selections · revocations</text>
+<text x="240" y="624" font-size="10.5" text-anchor="middle" class="soft-white">from Intlify: stored candidates and their evidence</text>
+<path d="M 304.7 544.3 L 515.3 465.7" fill="none" class="arrow" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+<!-- Platform locale services -->
+<rect x="480" y="546" width="360" height="104" rx="9" class="message"/>
+<text x="660" y="576" font-size="13" font-weight="700" text-anchor="middle" class="white">Platform locale services</text>
+<text x="660" y="602" font-size="10.5" text-anchor="middle" class="soft-white">to Intlify: results · locale and time-zone data</text>
+<text x="660" y="624" font-size="10.5" text-anchor="middle" class="soft-white">from Intlify: number, date, time, and plural operations</text>
+<path d="M 660.0 541.0 L 660.0 469.0" fill="none" class="arrow" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+<!-- The running application and its users -->
+<rect x="900" y="546" width="360" height="104" rx="9" class="adapter"/>
+<text x="1080" y="576" font-size="13" font-weight="700" text-anchor="middle" class="white">The running application and its users</text>
+<text x="1080" y="602" font-size="10.5" text-anchor="middle" class="soft-white">to Intlify: requested locale · message parameters</text>
+<text x="1080" y="624" font-size="10.5" text-anchor="middle" class="soft-white">from Intlify: text or structured parts</text>
+<path d="M 1015.3 544.3 L 804.7 465.7" fill="none" class="arrow" stroke-width="2.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+<text x="660" y="698" font-size="11.5" text-anchor="middle" class="muted">Intlify does not own application rendering, routing, state management, or deployment.</text>
+<text x="660" y="718" font-size="11.5" text-anchor="middle" class="muted">It does not replace a TMS or a localization service, and it is not an identity provider.</text>
+</svg>

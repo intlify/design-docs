@@ -449,6 +449,25 @@ Some things are decided outside Intlify. The design takes them as given, and eac
 | **Finding** | Structured diagnostic or informational result with a stable code, severity, evidence, dependency cause, affected entities, and an optional suggested action. |
 | **Dependency Edge** | Typed relation that explains why a change to source, policy, an artifact, a selection, a target, a delivery unit, or a Release affects downstream work. |
 
+## Context
+
+![Intlify in its context](./assets/000-intlify-context.svg)
+
+Intlify is a composable, compiler-based localization toolchain with conforming execution integrations; it is not an application framework. The figure and the table show what is outside it, what crosses its boundary in each direction, and what stays outside.
+
+| Outside Intlify | Gives Intlify | Receives from Intlify | Stays outside |
+| --- | --- | --- | --- |
+| Application and library developers, and their source | Source-locale UI text, explicit message declarations, standalone MF2 messages, user-facing configuration, and library package metadata | Findings, suggested edits, and lowered source | Application rendering, routing, and state management |
+| Host languages, UI frameworks, and build systems | Host syntax and semantics, the source and dependency graph, and the build invocation | Transformed source and source maps, generated bindings, target outputs, and a Release registered with the host build system | Evaluation order, framework lifecycle, and framework semantics, which lowering preserves |
+| Editors, coding agents, and CI | Queries | Structured parser, semantic, artifact, finding, reference, and suggested-edit data | How each client presents a result |
+| Localization Providers and TMS systems | Candidates from AI, machine translation, a TMS, rules, or people | Work for the missing, stale, or refreshed requirements, only during explicit synchronization | Producing the localized wording. Intlify does not replace a TMS or a localization service, and a TMS may remain the system of record |
+| Reviewers and policy actors | Approvals, rejections, selections, supersessions, and revocations | Stored candidates and their evidence | Linguistic, cultural, legal, and product judgment; actor identity and authorization |
+| Artifact repositories and deployment systems | The one Release that deployment activated | Immutable Releases, publication records, and integrity data | The repository, CDN, application store, and deployment orchestrator; activation, withdrawal, rollback, and garbage collection |
+| Platform locale services | The results of number, date, time, plural, and similar operations, and locale and time-zone data | The operations to perform | Their implementation and data, pinned exactly or managed by the platform within a declared range |
+| The running application and its users | A requested locale, or locale preferences to negotiate from, and message parameters | Text or structured parts | Obtaining locale preferences, and UI rendering |
+
+The [Architecture](#architecture) below shows the inside.
+
 ## Architecture
 
 ![Intlify compiler-based localization architecture](./assets/000-intlify-architecture.svg)
