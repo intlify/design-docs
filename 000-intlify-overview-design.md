@@ -23,6 +23,8 @@ The source-first PoC in [PR #183](https://github.com/intlify/intlify/pull/183) a
 - Locale Capsule, Runtime Manifest, or generated-code ABIs; or
 - package, crate, binding, plugin, or adapter names.
 
+No dormant field, package, command, API, wire tag, or format name is reserved merely by appearing as a candidate in this overview.
+
 ## Product Statement
 
 > **Localization, Compiled.**
@@ -923,6 +925,10 @@ That declared variation does not waive a Deployment Compatibility Group's hydrat
 
 Each `TargetProfile` records the semantic-specification version, Locale Service Profile, supported capabilities, output model, and either the applicable Runtime ABI version or native resource-format profile. Each physical implementation must pass the applicable conformance tests and report its capabilities. If a target runtime or native resource format cannot preserve a required Intlify or MF2 feature, the Target Exporter must select a compatible representation or report the unsupported feature instead of silently changing the result.
 
+### Direction
+
+The product grows outward from the Web. JavaScript and TypeScript applications in the browser come first. Vue templates, server rendering, and editor and agent integration follow. Production synchronization with real Translation Management Systems comes next, then mobile targets, and then native and system-language targets together with library composition. This is a direction, not a schedule: which step comes next is decided when it becomes the most important product assumption to test.
+
 ## Library and Final-Application Composition
 
 A library cannot know the final application's requested locales, Provider routing, message locale fallback, approval policy, Target Profiles, or delivery topology. A source-first library therefore publishes a versioned language-neutral `LibraryManifest` containing its package identity, Message Intents, source-locale artifacts, references, exported message entry points, and declared semantic or capability needs. It may include localized artifacts as optional candidates, but it does not publish a locale-specific `LocalizationRequirementPlan` or precompute the final application bundle plan.
@@ -1038,37 +1044,9 @@ Diagnostics should explain not only what failed, but also which producer, Intent
 
 Every applicable problem knowable from the current source and library graph, selected Deployment Compatibility Group, Requirement Plan, pinned Store snapshot, selected or fallback definitions, selected targets, reachable Delivery Units, or generated outputs must block or be reported before Release Assembly completes according to its configured severity. Immutable Store history outside that closure is available to explicit inspect or audit operations rather than becoming default build noise. Publication-view changes, missing publication evidence, deployment corruption, mixed Release data, unavailable external artifacts, or unchecked external runtime calls must fail or be reported explicitly at the earliest publication-admission, deployment-activation, execution-admission, or execution point; they never trigger hidden Provider access, implicit message locale fallback, or silent semantic downgrade.
 
-## Current Foundation and Gaps
 
-As of this overview:
 
-| Area | Current foundation | Main gap to the New Concept |
-| --- | --- | --- |
-| MF2 syntax and semantics | `ox_mf2_parser`, semantic validation design and implementation foundations, N-API/WASM bindings | Complete shared semantic/query surfaces needed by every compiler and tooling client |
-| Formatter | Initial Rust formatter and bindings | Integration with all source-first embedded authoring surfaces |
-| Linter | Initial detailed design | Product implementation and project/source-first rule integration |
-| CLI and transport | Shared CLI/tooling designs and implementation foundations | Final product command model for sync, build, inspect, editor, and agent clients |
-| Existing resource implementation | `intlify_resource` host-format parsing, extraction, source mapping, and validated write-back | Decide which implementation capabilities are reusable and whether any catalog compatibility remains outside the source-first core |
-| Message linker and exporter | Language-neutral artifact specifications, initial implementation, ESM export path | Accept formal source-first Intent/localized-artifact inputs without making catalog projection part of the new specification |
-| JavaScript producer | OXC-based producer direction and implementation foundations | Hybrid UI-sink, `intent()`, and `mf2` source-first production specification |
-| Source-first flow | Isolated end-to-end PoC in PR #183 | Resolved project profile, stable identity, production MF2, requirement planning, versioned artifacts, and target integration |
-| Editor and AI-agent tooling | LSP/editor and agent integration designs | One shared structured semantic/query service and host-language projections |
-| Localization synchronization and governance | Provider concepts proven by PoC and design discussion | Provider/TMS/store APIs, atomic snapshots, validation gates, provenance, scoped approval, selection, revocation, review integrations, and product workflow |
-| Localization execution | Reference physical Runtime architecture in 027 | Normative logical execution, target, Release, and conformance specifications in 023–026 plus production Runtime Core, target-native adapters, and measurable execution footprints |
-| Libraries | Existing package and linker foundations | Source-first Intent/reference manifests, final-application requirement planning, trust, and optional future dynamic-module admission |
-| Mobile and native | Architecture direction and target strategy | Producers, capability-checked exporters, native resources/bindings, Runtime adapters, and Release snapshot integration |
 
-The New Concept is therefore an integration direction over foundations already present in the repository, not a claim that every architectural area is implemented.
-
-## Existing Resource Implementation and Compatibility Follow-Up
-
-The target architecture in this document is source-first. The current `intlify_resource` implementation, catalog assignment model, key-based `MessageDefinitionArtifact`, and `t()`-style authoring path are not primary authoring surfaces or source-first core artifacts.
-
-They are existing implementation assets whose future disposition requires a separate design decision. This overview does not promise that catalog authoring remains a permanent compatibility mode, and it does not require removing the current implementation before the source-first path can be built.
-
-Reusable implementation knowledge may include host-format parsing, escaping, source mapping, bounded admission, validated write-back, and JSON, YAML, XLIFF, or Vue SFC interchange behavior. Reuse remains behind source-first interfaces; a reused parser or mapping utility does not make a catalog an authoring source.
-
-A dedicated follow-up decides whether existing catalogs are migration-only inputs or remain behind a legacy adapter, whether bidirectional interchange needs write-back, how existing keys and translation history associate with generated Intent identity, which modules are generalized, and how long compatibility is maintained. Until then, the current resource path is implementation context rather than normative source-first architecture.
 
 ## Expected Outcomes
 
@@ -1090,164 +1068,3 @@ The architecture succeeds when:
 - **O14 — Incremental operation:** source, policy, locale, target, and dependency changes invalidate only affected work and are explainable through typed dependency edges.
 - **O15 — Proportionate execution footprint:** emitted localization data, locale services, functions, and execution components are proportional to reachable messages, requested locales, delivery units, and required target capabilities, with measurable size and execution costs.
 - **O16 — Bounded trust and authority:** untrusted inputs, credentials, candidate supply, approval, selection, publication, build, deployment, and execution remain in explicit least-authority boundaries with verifiable provenance and no implicit trust expansion.
-
-## Roadmap
-
-The Roadmap is ordered by implementation dependencies. It records product-level direction rather than component exit criteria; implementation plans own exact tests, schedules, and completion gates. The traceability table distinguishes specification foundations from the first observable product evidence.
-
-### I0: Shared interfaces and artifact specifications
-
-- Ratify this product boundary and glossary.
-- Define the shared project, locale, Message Intent, complete reachable-requirement and derived Provider-demand, coverage-mode, message-artifact state, `ApprovalRecord`, `RejectionRecord`, selection, revocation, Store, target-output, Release lifecycle, `ReleasePublicationRecord`, and execution specifications.
-- Define explicit specification-version and capability admission plus deterministic toolchain migration.
-- Define `LibraryManifest` schema and package identity as shared artifacts.
-- Define requirement planning, final output linking, and static library composition semantics.
-- Define bounded-trust inputs, provenance, actor powers, credential isolation, and authority checks across compiler, Store, Release, and execution operations.
-- Define the common Finding envelope and explicit Store-wide audit-query semantics separately from normal build diagnostics.
-- Establish language-neutral conformance fixtures shared across producers, stores, linkers, exporters, locale services, and execution engines.
-- Define common artifact-size, initialization, loading, formatting, and memory measurement categories without freezing target-specific budgets.
-
-### I1: JavaScript/Web vertical slice
-
-- Replace the PoC placeholder parser with `ox-mf2`.
-- Implement bounded JavaScript/TypeScript UI-sink recognition plus explicit `intent()` and standalone `mf2` authoring.
-- Support conservative finite dynamic selection and diagnose unknown message identity.
-- Generate stable Intent identity metadata and compiler-derived source-locale artifacts.
-- Add an explicit local or fixture-backed synchronization operation over the finite Provider-work subset derived by comparing a complete Requirement Plan and its coverage modes with a pinned base Store snapshot; final command naming and product workflow belong to 029.
-- Materialize stored, selectable, and selected states through separately authorized local candidate-publication and governance transactions, including distinct `ApprovalRecord` and `RejectionRecord` evidence, with each transaction producing an atomic Store snapshot.
-- Reuse or adapt the current linker and ESM exporter while keeping source-first interfaces normative.
-- Compose one fixture source-first library through a `LibraryManifest` before final-application requirement planning.
-- Implement the reference Web execution path from 027, assemble a local Web Release snapshot, and exercise a fixture `ReleasePublicationRecord` without conflating publication and activation.
-- Prove separate local source, fixture-library, Store, Release-publication, and execution trust admission without giving the Provider build or publication authority.
-- Add development message-locale-fallback diagnostics and dependency-digest incremental processing.
-- Prove that normal build Findings exclude unrelated Store history and expose an explicit local Store-wide audit query for historical and unselected candidates.
-- Record a Web baseline for emitted artifacts, execution components, initialization, locale loading, hot formatting, and memory.
-
-### I2: Vue, SSR, editor, and agent integration
-
-- Add Vue template and script producers without putting Vue types in shared specifications.
-- Expand bounded-reference analysis to framework templates and build-known lazy modules.
-- Add client and SSR target lowering with request-safe Localizers.
-- Expose shared MF2, Intent, dependency, planning, and Store-audit queries to editor and AI-agent adapters.
-- Add incremental project inventory, sync preview, coverage, and stale-artifact diagnostics.
-- Assemble Browser and SSR outputs as one hydration-coupled Deployment Compatibility Group and prove Release consistency, render equivalence, and concurrent request safety.
-
-### I3: TMS and production synchronization
-
-- Add at least one real TMS/Localization Provider adapter.
-- Define pull, push, conflict, refresh, retry, rate-limit, scoped-actor, `ApprovalRecord`, `RejectionRecord`, selection, supersession, and revocation workflows.
-- Support local, TMS-backed, and hybrid Translation Store topologies with atomic snapshot publication.
-- Add integrity-pinned CI synchronization, concurrent-publication checks, and deterministic build fixtures.
-- Prove production actor separation, imported-candidate trust admission, and credential confinement.
-- Prove sparse human review and override without returning to hand-maintained full catalogs.
-- Prove versioned Release publication, revocation impact queries, withdrawal, and rollback through a deployment integration fixture.
-- Expand Store-wide audit to production Store topologies, governance evidence, revocation impact, and Release publication records.
-
-### I4: Mobile targets
-
-- Add Swift/SwiftUI and Kotlin/Compose producer experiments.
-- Generate `.xcstrings`, Android resources, or portable Locale Capsules through authoritative capability-checked exporters.
-- Add application/scene-equivalent execution adapters and portable value bindings.
-- Reuse shared artifact, locale-service-profile, and MF2 conformance fixtures across Web, iOS, and Android.
-- Prove package provenance, artifact integrity, and least-authority Release publication, deployment activation, and execution admission for both mobile targets.
-- Compare runtime-backed and ahead-of-time target-native artifact and execution footprints.
-
-### I5: Native and system-language composition
-
-- Add Rust and at least one additional system-language producer.
-- Expand static library-manifest composition and final-application linking to native and system-language packages.
-- Add C ABI or conforming native execution bindings.
-- Generate native or baked target artifacts without changing shared message semantics.
-- Prove bounded dynamic references, final-binary reachability evidence, and offline deployment.
-- Prove native package provenance, artifact integrity, and least-authority execution admission.
-- Prove capability-based pruning of unused runtime components, functions, and locale data.
-- Consider self-contained runtime module admission only after static composition is stable.
-
-### Outcome traceability
-
-| Outcome | Foundation | First observable evidence | Expanded evidence |
-| --- | --- | --- | --- |
-| O1 | I0 authoring specification | I1 Web | I4–I5 mobile and native |
-| O2 | I0 message specification | I1 explicit MF2 | I4–I5 host-language authoring |
-| O3 | I0 Provider specification | I1 fixture Provider | I3 real Provider/TMS |
-| O4 | I0 state, evidence, decision, and publication-record specifications | I1 local Store and fixture publication | I3 production governance and publication workflow |
-| O5 | I0 build/execution boundary | I1 offline Web | I3–I5 production and native paths |
-| O6 | I0 Finding and audit-query specifications | I1 Web diagnostics and local Store audit | I2 editor/agent projections; I3 production Store and publication audit; I4–I5 target integrations |
-| O7 | I0 planning/linking specification | I1 Web pruning | I5 final-binary evidence |
-| O8 | I0 execution specification | I1 scoped Web execution | I2 concurrent SSR |
-| O9 | I0 query specification | I2 editor and agent integration | Later host projections |
-| O10 | I0 architecture | I1 source-first slice | Continuous across milestones |
-| O11 | I0 semantic and conformance foundation | I4 Web/mobile conformance | I5 native conformance |
-| O12 | I0 Release specification | I1 local Web release | I2 hydration-coupled Browser/SSR Release; I3–I5 production, mobile, and native deployment groups |
-| O13 | I0 `LibraryManifest` and composition specifications | I1 Web app plus fixture library | I5 native/static expansion and later dynamic-module work |
-| O14 | I0 dependency specification | I1 local incremental flow | I2–I3 project and Store workflows |
-| O15 | I0 measurement specification | I1 Web footprint baseline | I4–I5 runtime-backed and target-native comparison |
-| O16 | I0 trust and authority specification | I1 local source/package/Store admission evidence | I3 production actors and I4–I5 target/deployment evidence |
-
-## Deferred Follow-Up Notes
-
-The following need dedicated designs and do not block this overview:
-
-- source authoring and identity: producer recognition, `intent()` and `mf2` APIs, source mapping, persistent-ID encoding, and reconciliation;
-- shared inputs: exact project-profile, artifact, dependency, capability, version-admission, and migration schemas;
-- synchronization and governance: Provider/TMS transport, Store protocol, review, policy, `ApprovalRecord`, `RejectionRecord`, selection, supersession, revocation, actor scope, conflict, retention, and credentials;
-- linking and generation: requirement-plan and final-link APIs, source lowering, bundler integration, and target capability matrices;
-- target execution: Locale Capsule, Runtime Manifest, Message Handle, portable values, parts, function ABI, locale services, bindings, conformance, and target-specific size/performance budgets;
-- tooling: LSP, editor, agent, inspect, Store-wide audit, and suggested-edit query protocols;
-- composition and release: library manifests, package identity, optional dynamic modules, Release wire format, `ReleasePublicationRecord`, publication fencing, signing, deployment adapters, retention, and rollback; and
-- migration and packaging: existing catalog import and translation-memory association, commands, configuration layout, packages, and release sequencing.
-
-No dormant field, package, command, API, wire tag, or format name is reserved merely by appearing as a candidate in this overview.
-
-## Detailed Design Traceability
-
-Documents 015–036 refine this overview in implementation-dependency order. “Owns” identifies the normative design authority so that later integration documents consume rather than redefine shared specifications.
-
-Design 028 proves the first end-to-end JavaScript/Web path through internal APIs, fixture configuration, and an integration harness without freezing public commands, package layout, workspace behavior, or CI workflow. Design 029 then productizes that proven path and owns those user-facing workflow and packaging decisions.
-
-| Design | Role | Owns | Depends on | Roadmap | Outcomes | Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| [015 — Project profile and locale policy](./archive/015-intlify-project-profile-and-locale-policy-design.md) | Shared input specification | Resolved project profile; project and target locale sets; project, target-override, and effective default requested locales; negotiation, message locale fallback, coverage, and delivery policy inputs | 000 | I0 | O3–O8, O12–O14 | Planned |
-| [016 — Source authoring and Intent identity](./archive/016-intlify-source-authoring-and-intent-identity-design.md) | Producer-facing source specification | Ordinary UI, explicit localizable and non-localizable authoring, bounded references, Intent identity/revision, retirement, reconciliation, and source evidence | 000, 001, 012 | I0–I2 | O1, O2, O6, O7, O9, O14 | Planned |
-| [017 — Shared artifacts and version admission](./archive/017-intlify-shared-artifact-and-version-admission-design.md) | Language-neutral artifact specification | Intent, reference, source, candidate, dependency, `LibraryManifest`, package identity, canonical digest, specification-version, and capability-admission schemas | 000, 001, 012, 016 | I0 | O3–O7, O10–O16 | Planned |
-| [018 — Security, trust, and provenance](./archive/018-intlify-security-trust-and-provenance-design.md) | Cross-cutting trust specification | Trust roots and delegation, actor powers including publication actors, credentials, provenance, signatures, publication-record integrity, untrusted-input admission, and resource limits | 000, 017 | I0–I5 | O3–O6, O12, O13, O16 | Planned |
-| [019 — Project graph, query, and incremental processing](./archive/019-intlify-project-graph-query-and-incremental-design.md) | Shared graph and tooling specification | Dependency graph, common Finding envelope and projections, Store-wide audit-query semantics, inventory, invalidation, caches, explanations, queries, and client projections | 015–018 | I0–I3 | O6, O7, O9, O14 | Planned |
-| [020 — Requirement planning and linking](./archive/020-intlify-requirement-planning-and-linking-design.md) | Shared planning and composition specification | Complete Requirement Plan, Provider-work derivation inputs, reachability, fallback selection, Bundle Plan, delivery placement, pruning, and static library-composition semantics | 014–019 | I0–I5 | O3–O7, O10, O12–O15 | Planned |
-| [021 — Translation Store and governance](./archive/021-intlify-translation-store-and-governance-design.md) | Store authority specification | Candidate cardinality and lifecycle, Selection Scope, `ApprovalRecord`, `RejectionRecord`, selections, supersession, authorized revocation views, immutable snapshots, Store history and candidate audit queries, conflicts, and retention | 017–020 | I0–I3 | O3–O6, O12, O14, O16 | Planned |
-| [022 — Provider and localization sync](./archive/022-intlify-provider-and-localization-sync-design.md) | Explicit supply-workflow specification | Provider/TMS adapters, finite work derivation, candidate validation, Glossary Sets, retries, import, synchronization, and Store publication orchestration | 015, 017–021 | I0–I3 | O3–O6, O13, O14, O16 | Planned |
-| [023 — Localization execution specification](./archive/023-intlify-localization-execution-specification-design.md) | Normative logical execution specification | Selected-message evaluation, portable values and functions, parts, locale ownership, locale-service behavior, failure semantics, resource bounds, and observable results | 012, 015, 017, 020 | I0–I5 | O2, O5, O6, O8, O11, O15, O16 | Planned |
-| [024 — Target Profile and export](./archive/024-intlify-target-profile-and-export-design.md) | Normative target-output specification | `TargetProfile`, Capability admission, conceptual `SourceLoweringPlan`, generated handles and bindings, Locale Capsules, manifests, native references, and output sets | 017, 020, 023 | I0–I5 | O5–O8, O11, O12, O15, O16 | Planned |
-| [025 — Release Assembly and deployment](./archive/025-intlify-release-assembly-and-deployment-design.md) | Normative release specification | Deployment Compatibility Groups, Release Assembly and snapshots, `ReleasePublicationRecord`, exact-view publication semantics, optional publication fencing, deployment activation, execution admission, revocation-impact queries, localization-only releases, rollout, withdrawal, rollback, and retention | 017, 018, 020, 024 | I0–I5 | O4–O6, O11, O12, O16 | Planned |
-| [026 — Conformance and measurement](./archive/026-intlify-conformance-and-measurement-design.md) | Cross-target verification specification | Conformance fixtures, Finding projection checks, capability evidence, and common artifact-size, initialization, loading, formatting, and memory measurements | 017, 019, 023–025 | I0–I5 | O6, O9, O11, O12, O15, O16 | Planned |
-| [027 — Reference Runtime](./archive/027-intlify-reference-runtime-design.md) | Reference physical implementation design | Intlify Runtime Engine, locale-bound Localizer, artifact loader/cache, MF2 Runtime Core integration, and target bindings that implement 023–026 | 023–026 | I1–I5 | O5, O6, O8, O11, O12, O15, O16 | Draft; implementation not started |
-| [028 — JavaScript/Web vertical slice](./archive/028-intlify-javascript-web-vertical-slice-design.md) | First end-to-end integration harness | Internal I1 Web acceptance path using fixture-level orchestration for a fixture library, local sync, governance, Store-wide local audit, and Store, Web lowering/export/runtime, Release and fixture publication record, diagnostics, and baseline measurements without freezing product workflow or packaging | 015–027 | I1 | O1–O8, O10, O12–O16 | Planned |
-| [029 — Product workflow and packaging](./archive/029-intlify-product-workflow-and-packaging-design.md) | Product assembly design | Productize the 028 harness through commands, configuration, workspaces, user-facing inspect and audit workflows, build orchestration, packages, CI, and release sequencing | 015–028 | I1–I5 | O3–O6, O9, O10, O12, O14, O16 | Planned |
-| [030 — Vue, SSR, and tooling integration](./archive/030-intlify-vue-ssr-tooling-integration-design.md) | Framework and tooling integration design | Vue producers/lowering, bounded lazy references, client/SSR hydration, request-safe locale ownership, editor, and agent projections | 016, 019, 020, 023–029 | I2 | O1, O2, O6–O9, O11, O14–O16 | Planned |
-| [031 — TMS production sync integration](./archive/031-intlify-tms-production-sync-integration-design.md) | Production governance integration design | Real TMS adapter, production actor separation, review, conflicts, CI sync, Store publication, production Store and publication audit, revocation impact, and deployment fixture | 018, 021, 022, 025, 026, 029 | I3 | O3–O6, O9, O12, O14, O16 | Planned |
-| [032 — iOS target](./archive/032-intlify-ios-target-design.md) | Apple target integration design | Swift and Apple UI authoring/lowering, resources or capsules, portable bindings, scoped execution, capability evidence, and footprint | 016, 023–026, 029 | I4 | O1, O2, O5–O8, O11, O12, O15, O16 | Planned |
-| [033 — Android target](./archive/033-intlify-android-target-design.md) | Android target integration design | Kotlin/Java and Compose/Views authoring/lowering, resources or capsules, portable bindings, scoped execution, capability evidence, and footprint | 016, 023–026, 029 | I4 | O1, O2, O5–O8, O11, O12, O15, O16 | Planned |
-| [034 — Library composition](./archive/034-intlify-library-composition-design.md) | Package-composition integration design | Distribution, import, trust, transitive package integration, and native/static expansion using the 017 manifest and 020 composition semantics | 017–020, 024–026, 028 | I5 | O5–O7, O10, O12–O16 | Planned |
-| [035 — Native and system targets](./archive/035-intlify-native-system-target-design.md) | Native target integration design | Rust and additional system-language producers/lowering, C ABI or conforming bindings, baked outputs, final-binary reachability, and capability pruning | 016–020, 023–026, 034 | I5 | O1, O2, O5–O8, O11–O16 | Planned |
-| [036 — Resource migration and compatibility](./archive/036-intlify-resource-migration-and-compatibility-design.md) | Explicit compatibility decision | Whether and how existing key/catalog implementations become migration inputs or legacy adapters, including history association and compatibility duration | 013, 014, 016, 017, 020, 029 | Deferred after I1 evidence | O10 | Deferred decision; non-normative to source-first core |
-
-## Existing Foundations and Design Evidence
-
-Documents 001–014 describe implemented or previously designed `ox-mf2`, tooling, resource, and linker foundations. They remain evidence and reusable implementation input; where they conflict with the source-first target architecture, the normative 015–036 design named above owns the new specification.
-
-| Document | Existing role and use by this overview |
-| --- | --- |
-| [001 — Toolchain foundation](./archive/001-ox-mf2-toolchain-foundation.md) | Establishes `ox-mf2` as the shared parser, semantic, representation, and binding foundation. |
-| [002 — Rust parser](./archive/002-ox-mf2-phase-1-rust-parser-design.md) | Defines the parser implementation and lossless syntax foundations reused by MF2 authoring and validation. |
-| [003 — Binary AST snapshot](./archive/003-ox-mf2-phase-2-binary-ast-snapshot-design.md) and [format changelog](./archive/003-ox-mf2-binary-ast-format-changelog.md) | Provide tooling transport and compatibility experience; the lossless snapshot is not presumed to be Runtime bytecode. |
-| [004 — Language bindings](./archive/004-ox-mf2-phase-2-language-bindings-design.md) | Provides cross-language binding foundations for shared parser and semantic capabilities. |
-| [005 — Tooling transport](./archive/005-ox-mf2-phase-3-tooling-transport-design.md) | Defines transport direction for CLI, editor, agent, and long-lived tooling clients. |
-| [006 — Tooling foundation](./archive/006-ox-mf2-phase-3a-tooling-foundation-design.md) | Provides CLI and project-tooling implementation foundations for future product workflows. |
-| [007 — Formatter](./archive/007-ox-mf2-phase-3b-formatter-design.md) | Owns current formatter behavior and specifications. |
-| [008 — Linter](./archive/008-ox-mf2-phase-3c-linter-design.md) | Owns current lint rules, results, reporting, and configuration behavior. |
-| [009 — LSP/editor](./archive/009-ox-mf2-phase-3d-lsp-editor-design.md) | Owns current editor lifecycle and LSP projection; future clients share the 019 query semantics. |
-| [010 — Agent integration](./archive/010-ox-mf2-phase-3e-agent-integration-design.md) | Provides the current coding-agent-as-tooling-client direction. |
-| [011 — Formatter IR](./archive/011-ox-mf2-formatter-ir-design.md) | Defines the formatting intermediate representation and separation from source syntax. |
-| [012 — Parser semantic validation](./archive/012-ox-mf2-parser-semantic-validation-design.md) | Owns parser-backed MF2 semantic validation reused across authoring, synchronization, export, and runtime preparation. |
-| [013 — Resource/catalog adapter](./archive/013-ox-mf2-resource-catalog-adapter-design.md) | Documents current format parsing, extraction, source mapping, and write-back capabilities that 036 may reuse behind source-first interfaces. |
-| [014 — Message linker](./archive/014-ox-mf2-message-linker-design.md) | Provides current resolution, fallback, reachability, delivery planning, export preparation, and ESM implementation foundations; 020 and 024 own their source-first evolution. |
-| [PR #183](https://github.com/intlify/intlify/pull/183) | Provides the isolated source-first PoC and review feedback that motivated this direction; it does not freeze production APIs. |
