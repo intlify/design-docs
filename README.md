@@ -24,9 +24,7 @@ here and the implementation disagree, the document is out of date.
   invariant that would be costly to rework. Such a change is merged here
   before the code that depends on it.
 - The overview does not describe the current state of the implementation, a
-  roadmap, names, formats, or algorithms. It still carries sections from
-  before this rule (its status, the current foundation, the roadmap, and the
-  traceability table). They are due to be revised.
+  roadmap, names, formats, or algorithms.
 - The archive does not change. It is reading material for the time when work
   reaches an area it covers.
 
