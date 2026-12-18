@@ -434,7 +434,7 @@ application and library source/reference artifacts
      coverage mode, applicability, and source-equal fulfillment paths
 pinned base TranslationStoreSnapshot --------------------+
 explicit refresh request --------------------------------+-> evaluate snapshot-bound satisfaction
-  -> intlify sync
+  -> explicit synchronization
   -> derive finite missing, stale, or refreshed non-source-equal Provider work
   -> call configured Provider or TMS adapter
   -> parse and validate returned MF2
@@ -450,7 +450,7 @@ explicit refresh request --------------------------------+-> evaluate snapshot-b
 
 `plan_requirements` consumes exactly one selected Deployment Compatibility Group and emits exactly one Store-independent plan for that group. A higher-level synchronization orchestration may accept multiple plans only when they belong to the same project and Selection Scope, use the same Store lineage and pinned base snapshot, and have compatible Provider and governance inputs. The orchestration may deduplicate Provider work for the same Intent revision and requested locale only when the source revision, semantic context, Glossary Set, Provider routing, and other localization-relevant policy inputs are equivalent. It retains every originating group, target, and delivery-applicability edge. This aggregation is a snapshot-bound synchronization view, not a merged authoritative Requirement Plan or shared Release boundary.
 
-`intlify dev --sync` may provide an explicit watch-mode convenience, but it retains the same validation rules and independent governance authority checks. Normal `intlify dev`, test, and build workflows do not unexpectedly invoke Provider/TMS services or perform governance mutations.
+A development tool may offer synchronization as an explicit, opt-in convenience, but it keeps the same validation rules and independent governance authority checks. Normal development, test, and build workflows never invoke Provider or TMS services or perform governance mutations unexpectedly.
 
 Synchronization derives Provider work only from requirements in the plan and their evaluation against one pinned base Store snapshot. The derived satisfaction result and Provider-work subset are snapshot-bound views, not fields of the Store-independent Requirement Plan. Synchronization does not decide final message locale fallback selection, silently broaden the reachable application graph, or make one target-specific wording variant for the same Intent revision and requested locale.
 
@@ -623,7 +623,7 @@ selected DeploymentCompatibilityGroup ----------------+-> compose final applicat
   -> one group-scoped LocalizationRequirementPlan for all reachable requirements and coverage modes
 pinned base TranslationStoreSnapshot -----------------+-> evaluate current localized-artifact satisfaction
   -> derive the snapshot-bound Provider-work subset
-  -> intlify sync
+  -> explicit synchronization
   -> Provider / TMS candidate acquisition
   -> Candidate Validation: MF2 + parameter + integrity checks
   -> technically valid LocalizedMessageArtifact
@@ -845,7 +845,7 @@ Normal development remains remote-side-effect free. The Linker derives a develop
 - a UI adapter may highlight the affected surface and link it to source, status, and the applicable synchronization action; and
 - headless, SSR, CLI, notification, and email paths expose the same status through terminal, editor, or structured diagnostics.
 
-`intlify dev` does not call a Provider. `intlify dev --sync` or an equivalent explicit watch command may run synchronization through a trusted development server, keeping credentials out of browser code and applying the same validation policy. It may also orchestrate automatic governance only when its authenticated actor holds the separate approval, selection, and Store publication powers required by policy. Development-only source admission never creates Release-assembled or publication-admitted content. A strict development mode uses production source-approval, coverage, and freshness rules: Release Assembly fails closed when required source approval is absent, and publication admission fails if its independent verification finds that evidence invalid.
+Development does not call a Provider. An explicit, opt-in development command may run synchronization through a trusted development server, keeping credentials out of browser code and applying the same validation policy. It may also orchestrate automatic governance only when its authenticated actor holds the separate approval, selection, and Store publication powers required by policy. Development-only source admission never creates Release-assembled or publication-admitted content. A strict development mode uses production source-approval, coverage, and freshness rules: Release Assembly fails closed when required source approval is absent, and publication admission fails if its independent verification finds that evidence invalid.
 
 Stale requested-locale text is not presented as current by default. Tooling may offer an explicitly labeled stale-candidate preview without changing production message-locale-fallback semantics.
 
@@ -969,24 +969,11 @@ A target may support a localization-only Release when its generated bindings, so
 
 Approval revocation publishes a new Store snapshot, invalidates the affected selection in subsequent Store snapshots, blocks the artifact from publication against any revocation view containing it, and can be traced through `ReleasePublicationRecord` values to existing or in-flight publications that already contain it. It does not change historical selection, prevent deterministic reproduction from an old pinned snapshot, or mutate an immutable publication record or deployed Release. Removing revoked content from production requires a replacement Release or a deployment-owned withdrawal and rollback. Offline or packaged clients cannot be revoked immediately without an application or resource update. Online revocation checks are not part of the core production execution path; each new production publication records the exact authorized view it checked instead.
 
-## Conceptual Product Surfaces
+## Operations Kept Apart
 
-Exact commands and package names are deferred, but Intlify needs coherent surfaces for:
+Intlify is used through several operations: formatting and checking messages, explicit synchronization, governance, the deterministic build and development, Release publication, deployment activation, inspection and audit, editor and agent queries, and localized execution. Their names, commands, and packages are not fixed here.
 
-| Surface | Responsibility |
-| --- | --- |
-| `intlify fmt` | Format source-authored MF2 and supported localization interchange content |
-| `intlify lint` / `check` | Report syntax, semantics, policy, localization coverage, and project findings |
-| `intlify sync` | Compare finite localization demand with a pinned base Store snapshot, execute the derived Provider work, validate candidates, and stage or publish technically valid localized candidates without implicitly gaining governance authority |
-| Review / governance integration | Inspect candidates and publish authorized `ApprovalRecord`, `RejectionRecord`, `SelectionDecision`, supersession, or `RevocationRecord` evidence through a CLI, API, CI actor, TMS review UI, or equivalent authenticated surface |
-| `intlify dev` / `intlify dev --sync` | Run side-effect-free development diagnostics or opt into trusted incremental synchronization |
-| Build integration | Run producers, pin profiles and Store snapshots, link, lower source, export, and assemble a Release snapshot |
-| Release publication integration | Check one exact authorized revocation view, stage and verify a complete set of immutable Release artifacts, then atomically expose its manifest and a signed or integrity-protected `ReleasePublicationRecord` in a configured host repository without activating application deployment |
-| Inspect/explain/audit API | Expose identity, dependency invalidation, requirements, selection, publication records, revocation impact, message locale fallback, reachability, provenance, and stale reasons; an explicit Store-wide audit includes historical and unselected states outside normal build scope |
-| Editor/agent service | Return structured semantic queries, diagnostics, references, and edits |
-| Execution integration | Provide locale-bound reference Runtime APIs or generated target-native integration while preserving the same logical execution guarantees |
-
-No command in this table is reserved merely by appearing here. The fixed property is the separation among explicit synchronization, governance, deterministic build, Release publication, deployment activation, and production localization execution. One trusted tool may orchestrate several operations only when its actor independently holds every required power.
+What is fixed is the separation among explicit synchronization, governance, deterministic build, Release publication, deployment activation, and production localization execution. Each holds only its own powers. One trusted tool may orchestrate several operations only when its actor independently holds every required power.
 
 ## Security, Trust, and Reproducibility
 
