@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 2020" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
 <title id="title">Intlify overview: compiler-based localization architecture</title>
-<desc id="desc">Source-first UI, explicit Message Intent declarations, and standalone MF2 messages enter host-specific producers. Prebuilt Library Manifests enter the language-neutral compiler model directly. The checked graph and complete requirement plan feed both explicit localization synchronization and deterministic application build workflows. Synchronization separates candidate validation, governance decisions, and atomic Store publication. The Store snapshot feeds build verification. Final linking branches into a Host Lowering Backend and Target Exporter. Their matching target outputs converge at Release Assembly, the final static compiler stage, which emits one immutable Release Snapshot. Downstream, an authorized publication transaction creates a Release Publication Record, the host verifies that record and activates a Release reference, and execution admission checks the deployment-selected Release. One Release Snapshot may have multiple publication records for different destinations. Conforming production execution then uses the admitted Release and matching outputs through either a runtime-backed or capability-checked ahead-of-time path.</desc>
+<desc id="desc">Source-first UI, explicit Message Intent declarations, and standalone MF2 messages enter host-specific producers. Prebuilt library packages enter the language-neutral compiler model directly. The checked graph and the localization requirements feed both explicit localization synchronization and the deterministic application build. Synchronization keeps candidate validation, governance decisions, and atomic Store publication apart. The Store snapshot feeds build verification. Final linking branches into a Host Lowering Backend and a Target Exporter. Their matching target outputs converge at Release Assembly, the final static compiler stage, which emits one immutable Release. Downstream, an authorized publication creates a publication record, the host verifies that record and activates the Release, and execution admission checks the deployment-selected Release. One Release may have several publication records for different destinations. Conforming production execution then uses the admitted Release and matching outputs through either a runtime-backed or a capability-checked ahead-of-time path.</desc>
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
     <path d="M 0 0 L 10 5 L 0 10 z" class="arrow-fill"/>
@@ -72,7 +72,7 @@
 <rect x="0" y="0" width="1320" height="2020" fill="none"/>
 
 <text x="660" y="42" font-size="24" font-weight="700" text-anchor="middle" class="title">Intlify compiler-based localization architecture</text>
-<text x="660" y="70" font-size="13" text-anchor="middle" class="subtitle">Source-first authoring → governed localization → Release Snapshot → publication and activation → bounded execution</text>
+<text x="660" y="70" font-size="13" text-anchor="middle" class="subtitle">Source-first authoring → governed localization → immutable Release → publication and activation → bounded execution</text>
 
 <!-- 1: Authoring surfaces -->
 <rect x="40" y="100" width="1240" height="190" rx="14" class="group" stroke-width="2"/>
@@ -139,12 +139,12 @@
 <text x="505" y="661" font-size="9.8" text-anchor="middle" class="soft-white">parameters · Findings · source maps</text>
 
 <rect x="670" y="590" width="360" height="88" rx="9" class="plan"/>
-<text x="850" y="614" font-size="12.2" font-weight="700" text-anchor="middle" class="white">Checked graph + complete requirement plan</text>
-<text x="850" y="638" font-size="9.8" text-anchor="middle" class="soft-white">project profile · identity · target/locale applicability</text>
+<text x="850" y="614" font-size="12.2" font-weight="700" text-anchor="middle" class="white">Checked graph + localization requirements</text>
+<text x="850" y="638" font-size="9.8" text-anchor="middle" class="soft-white">configuration · identity · target and locale applicability</text>
 <text x="850" y="659" font-size="9.4" text-anchor="middle" class="soft-white">all reachable Intent revisions × requested locales</text>
 
 <rect x="1060" y="590" width="190" height="88" rx="9" class="specification"/>
-<text x="1155" y="614" font-size="11.8" font-weight="700" text-anchor="middle" class="white">LibraryManifest</text>
+<text x="1155" y="614" font-size="11.8" font-weight="700" text-anchor="middle" class="white">Library packages</text>
 <text x="1155" y="638" font-size="9.4" text-anchor="middle" class="soft-white">prebuilt package input</text>
 <text x="1155" y="659" font-size="9.1" text-anchor="middle" class="soft-white">direct graph composition</text>
 
@@ -167,7 +167,7 @@
 <text x="340" y="852" font-size="10.2" text-anchor="middle" class="muted">Candidate supply, governance authority, and Store publication remain distinct.</text>
 
 <rect x="65" y="870" width="160" height="72" rx="8" class="sync"/>
-<text x="145" y="895" font-size="11.2" font-weight="700" text-anchor="middle" class="white">Requirement plan</text>
+<text x="145" y="895" font-size="11.2" font-weight="700" text-anchor="middle" class="white">Requirements</text>
 <text x="145" y="916" font-size="8.8" text-anchor="middle" class="soft-white">derive Provider-work subset</text>
 <text x="145" y="931" font-size="8.5" text-anchor="middle" class="soft-white">source-equal stays visible</text>
 
@@ -203,7 +203,7 @@
 <path d="M 475 1057 L 475 1080 L 445 1080" fill="none" class="sync-arrow" stroke-width="2.3" marker-end="url(#arrow)"/>
 
 <rect x="205" y="1080" width="240" height="62" rx="8" class="store"/>
-<text x="325" y="1103" font-size="11.3" font-weight="700" text-anchor="middle" class="white">TranslationStoreSnapshot</text>
+<text x="325" y="1103" font-size="11.3" font-weight="700" text-anchor="middle" class="white">Store snapshot</text>
 <text x="325" y="1124" font-size="8.9" text-anchor="middle" class="soft-white">immutable snapshot · history retained</text>
 
 <!-- 4B: Deterministic application build -->
@@ -212,7 +212,7 @@
 <text x="980" y="852" font-size="10.2" text-anchor="middle" class="muted">Pinned checked inputs only; no implicit Provider, TMS, credential, model, or network call.</text>
 
 <rect x="705" y="870" width="170" height="72" rx="8" class="build"/>
-<text x="790" y="895" font-size="11.1" font-weight="700" text-anchor="middle" class="white">Verify plan + snapshot</text>
+<text x="790" y="895" font-size="11.1" font-weight="700" text-anchor="middle" class="white">Verify needs + snapshot</text>
 <text x="790" y="916" font-size="8.6" text-anchor="middle" class="soft-white">source admission · scoped selection</text>
 <text x="790" y="931" font-size="8.5" text-anchor="middle" class="soft-white">coverage · freshness</text>
 
@@ -228,20 +228,20 @@
 <rect x="1095" y="870" width="160" height="72" rx="8" class="export"/>
 <text x="1175" y="895" font-size="11.3" font-weight="700" text-anchor="middle" class="white">Target Exporter</text>
 <text x="1175" y="916" font-size="8.6" text-anchor="middle" class="soft-white">Capability admission</text>
-<text x="1175" y="931" font-size="8.3" text-anchor="middle" class="soft-white">outputs + lowering plan</text>
+<text x="1175" y="931" font-size="8.3" text-anchor="middle" class="soft-white">outputs + lowering decisions</text>
 
 <path d="M 1175 942 L 1175 970 L 830 970 L 830 990" fill="none" class="build-arrow" stroke-width="2.3" marker-end="url(#arrow)"/>
 <path d="M 1175 942 L 1175 990" fill="none" class="build-arrow" stroke-width="2.3" marker-end="url(#arrow)"/>
 
 <rect x="715" y="990" width="230" height="72" rx="8" class="producer"/>
 <text x="830" y="1015" font-size="11.3" font-weight="700" text-anchor="middle" class="white">Host Lowering Backend</text>
-<text x="830" y="1036" font-size="8.9" text-anchor="middle" class="soft-white">apply checked SourceLoweringPlan</text>
+<text x="830" y="1036" font-size="8.9" text-anchor="middle" class="soft-white">apply checked lowering decisions</text>
 <text x="830" y="1051" font-size="8.5" text-anchor="middle" class="soft-white">bindings · transformed source · maps</text>
 
 <rect x="1010" y="990" width="220" height="72" rx="8" class="export"/>
 <text x="1120" y="1015" font-size="11.3" font-weight="700" text-anchor="middle" class="white">Complete target outputs</text>
-<text x="1120" y="1036" font-size="8.9" text-anchor="middle" class="soft-white">capsules · resources · manifests</text>
-<text x="1120" y="1051" font-size="8.5" text-anchor="middle" class="soft-white">one or more Target Profiles</text>
+<text x="1120" y="1036" font-size="8.9" text-anchor="middle" class="soft-white">locale data · resources · manifests</text>
+<text x="1120" y="1051" font-size="8.5" text-anchor="middle" class="soft-white">one or more targets</text>
 
 <!-- Store snapshot explicitly feeds verification -->
 <path d="M 445 1111 L 660 1111 L 660 906 L 705 906" fill="none" class="build-arrow" stroke-width="2.3" marker-end="url(#arrow)"/>
@@ -262,13 +262,13 @@
 
 <rect x="365" y="1260" width="260" height="70" rx="8" class="output"/>
 <text x="495" y="1286" font-size="11.4" font-weight="700" text-anchor="middle" class="white">Web / server outputs</text>
-<text x="495" y="1307" font-size="9.1" text-anchor="middle" class="soft-white">ESM · capsules · manifests</text>
-<text x="495" y="1322" font-size="8.5" text-anchor="middle" class="soft-white">complete Target Profile set</text>
+<text x="495" y="1307" font-size="9.1" text-anchor="middle" class="soft-white">ESM · locale data · manifests</text>
+<text x="495" y="1322" font-size="8.5" text-anchor="middle" class="soft-white">complete outputs per target</text>
 
 <rect x="660" y="1260" width="260" height="70" rx="8" class="output"/>
 <text x="790" y="1286" font-size="11.4" font-weight="700" text-anchor="middle" class="white">Mobile / native outputs</text>
-<text x="790" y="1307" font-size="9.1" text-anchor="middle" class="soft-white">resources · capsules · baked data</text>
-<text x="790" y="1322" font-size="8.5" text-anchor="middle" class="soft-white">complete Target Profile set</text>
+<text x="790" y="1307" font-size="9.1" text-anchor="middle" class="soft-white">resources · locale data · baked data</text>
+<text x="790" y="1322" font-size="8.5" text-anchor="middle" class="soft-white">complete outputs per target</text>
 
 <!-- All matching outputs converge before release assembly -->
 <path d="M 200 1330 L 200 1350 L 550 1350" fill="none" class="build-arrow" stroke-width="2.3"/>
@@ -278,15 +278,15 @@
 
 <rect x="385" y="1370" width="330" height="72" rx="8" class="release"/>
 <text x="550" y="1396" font-size="11.8" font-weight="700" text-anchor="middle" class="white">Release Assembly</text>
-<text x="550" y="1417" font-size="9.2" text-anchor="middle" class="soft-white">verify one Deployment Compatibility Group</text>
-<text x="550" y="1432" font-size="8.6" text-anchor="middle" class="soft-white">sole ReleaseSnapshot producer</text>
+<text x="550" y="1417" font-size="9.2" text-anchor="middle" class="soft-white">verify the targets released together</text>
+<text x="550" y="1432" font-size="8.6" text-anchor="middle" class="soft-white">sole producer of the Release</text>
 
 <path d="M 715 1406 L 760 1406" fill="none" class="build-arrow" stroke-width="2.4" marker-end="url(#arrow)"/>
 
 <rect x="760" y="1370" width="330" height="72" rx="8" class="release"/>
-<text x="925" y="1396" font-size="12" font-weight="700" text-anchor="middle" class="white">ReleaseSnapshot</text>
+<text x="925" y="1396" font-size="12" font-weight="700" text-anchor="middle" class="white">Release</text>
 <text x="925" y="1417" font-size="9.2" text-anchor="middle" class="soft-white">immutable release identity + exact inputs</text>
-<text x="925" y="1432" font-size="8.6" text-anchor="middle" class="soft-white">one immutable compatibility-group manifest</text>
+<text x="925" y="1432" font-size="8.6" text-anchor="middle" class="soft-white">targets released together</text>
 
 <!-- Static compiler / downstream delivery boundary -->
 <path d="M 40 1530 L 1280 1530" fill="none" class="boundary-line" stroke-width="2.2" stroke-dasharray="12 8"/>
@@ -296,7 +296,7 @@
 <!-- Downstream release delivery lifecycle -->
 <rect x="40" y="1570" width="1240" height="240" rx="14" class="delivery-group" stroke-width="2"/>
 <text x="660" y="1601" font-size="17" font-weight="700" text-anchor="middle" class="label">Downstream Release delivery lifecycle</text>
-<text x="660" y="1622" font-size="10.2" text-anchor="middle" class="muted">Consumes the ReleaseSnapshot and matching outputs; publication evidence, host activation, and execution admission remain distinct.</text>
+<text x="660" y="1622" font-size="10.2" text-anchor="middle" class="muted">Consumes the Release and matching outputs; publication, host activation, and execution admission remain distinct.</text>
 
 <path d="M 925 1442 L 925 1550 L 195 1550 L 195 1650" fill="none" class="arrow" stroke-width="2.3" marker-end="url(#arrow)"/>
 
@@ -309,10 +309,10 @@
 <path d="M 320 1702 L 350 1702" fill="none" class="arrow" stroke-width="2.3" marker-end="url(#arrow)"/>
 
 <rect x="350" y="1650" width="250" height="105" rx="8" class="publication"/>
-<text x="475" y="1677" font-size="11.3" font-weight="700" text-anchor="middle" class="white">ReleasePublicationRecord</text>
+<text x="475" y="1677" font-size="11.3" font-weight="700" text-anchor="middle" class="white">Publication record</text>
 <text x="475" y="1700" font-size="9.1" text-anchor="middle" class="soft-white">immutable destination-bound evidence</text>
 <text x="475" y="1720" font-size="8.7" text-anchor="middle" class="soft-white">exact checked view · publisher · integrity</text>
-<text x="475" y="1740" font-size="8.7" text-anchor="middle" class="soft-white">one snapshot may have multiple records</text>
+<text x="475" y="1740" font-size="8.7" text-anchor="middle" class="soft-white">one Release may have several records</text>
 
 <path d="M 600 1702 L 630 1702" fill="none" class="arrow" stroke-width="2.3" marker-end="url(#arrow)"/>
 
@@ -326,7 +326,7 @@
 
 <rect x="910" y="1650" width="300" height="105" rx="8" class="admission"/>
 <text x="1060" y="1677" font-size="11.6" font-weight="700" text-anchor="middle" class="white">Execution admission</text>
-<text x="1060" y="1700" font-size="9.1" text-anchor="middle" class="soft-white">deployment-selected ReleaseSnapshot</text>
+<text x="1060" y="1700" font-size="9.1" text-anchor="middle" class="soft-white">deployment-selected Release</text>
 <text x="1060" y="1720" font-size="8.7" text-anchor="middle" class="soft-white">Runtime load or AOT / package checks</text>
 <text x="1060" y="1740" font-size="8.7" text-anchor="middle" class="soft-white">compatibility · integrity · exact outputs</text>
 
