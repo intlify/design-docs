@@ -18,7 +18,7 @@ For example, a compiler can validate a proposed change from registry `R1` to `R2
 
 These results remain separate even when one local process produces all three. Ordinary compilation stays read-only. Source admission for analysis is not source-locale approval for localization or Release use.
 
-The initial scope is one explicitly selected local application owner and its single registry chain. It supports 016 Phases 1–3; it does not complete the broader security responsibilities assigned to 018 by [000](./000-intlify-overview-design.md#security-trust-and-reproducibility), or all the security dependencies of [028](./028-intlify-javascript-web-vertical-slice-design.md#ownership-and-dependencies). The [Minimum Web Localization Extension](#minimum-web-localization-extension) below adds the Store, supply, Release, and execution powers that 028 needs for 016 Phases 4–5 under the same local authority mode; remote and production trust remain unspecified. [Profile Resolution Policies](#profile-resolution-policies) defines the Resource Limit Policy common body, the Trust Policy body, and the Resource Limit Policy Verification Input that [015](./015-intlify-project-profile-and-locale-policy-design.md)'s resolver admits.
+The initial scope is one explicitly selected local application owner and its single registry chain. It supports 016 Phases 1–3; it does not complete the broader security responsibilities assigned to 018 by [000](../000-intlify-overview-design.md#security-trust-and-reproducibility), or all the security dependencies of [028](./028-intlify-javascript-web-vertical-slice-design.md#ownership-and-dependencies). The [Minimum Web Localization Extension](#minimum-web-localization-extension) below adds the Store, supply, Release, and execution powers that 028 needs for 016 Phases 4–5 under the same local authority mode; remote and production trust remain unspecified. [Profile Resolution Policies](#profile-resolution-policies) defines the Resource Limit Policy common body, the Trust Policy body, and the Resource Limit Policy Verification Input that [015](./015-intlify-project-profile-and-locale-policy-design.md)'s resolver admits.
 
 ## Goals
 
@@ -414,7 +414,7 @@ This is a shared specification adopted within those phases, not another product 
 
 ## Relationship to Other Documents
 
-- [000 — Security, trust, and reproducibility](./000-intlify-overview-design.md#security-trust-and-reproducibility) supplies the least-authority and untrusted-input principles; this design covers only their first local authoring use.
+- [000 — Security, trust, and reproducibility](../000-intlify-overview-design.md#security-trust-and-reproducibility) supplies the least-authority and untrusted-input principles; this design covers only their first local authoring use.
 - [015 — Consumer input boundaries](./015-intlify-project-profile-and-locale-policy-design.md#consumer-input-boundaries) supplies the checked project facts and applicable binding projections without mutation credentials or implicit trust bootstrap.
 - [016 — Identity registry and reconciliation](./016-intlify-source-authoring-and-intent-identity-design.md#identity-registry-and-reconciliation) supplies valid associations, explicit updates, newness/absence, and the initialization/recovery distinction.
 - [017 — Registry snapshots and update plans](./017-intlify-shared-artifact-and-version-admission-design.md#registry-snapshots-and-update-plans) supplies exact stored facts and replay rules; those representations do not carry caller authority.

@@ -882,7 +882,7 @@ The associated minimum representation dependency is also resolved by [017's Mini
 
 | Document | Relationship |
 | --- | --- |
-| [000 — Intlify overview](./000-intlify-overview-design.md) | Product direction and I0/I1 authoring/identity responsibilities; this document refines rather than replaces them |
+| [000 — Intlify overview](../000-intlify-overview-design.md) | Product direction and I0/I1 authoring/identity responsibilities; this document refines rather than replaces them |
 | [001 — Toolchain foundation](./001-ox-mf2-toolchain-foundation.md), [012 — Parser semantic validation](./012-ox-mf2-parser-semantic-validation-design.md) | Shared source, syntax, and semantic facts reused by all authoring forms |
 | [014 — Message linker](./014-ox-mf2-message-linker-design.md) | Existing reference-extraction and host-grouping implementation evidence; its key-oriented artifact semantics do not define this source-first interface |
 | [015 — Project profile and locale policy](./015-intlify-project-profile-and-locale-policy-design.md) | Source defaults, canonicalization and surface-vocabulary handoff; a partial test core is not a checked production Profile |

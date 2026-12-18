@@ -2,7 +2,7 @@
 
 ## Status
 
-This document defines the high-level architecture of one reference physical Runtime for Intlify. It implements the product direction in [000](./000-intlify-overview-design.md) by consuming the logical execution specification from [023](./023-intlify-localization-execution-specification-design.md), target artifacts and admission rules from [024](./024-intlify-target-profile-and-export-design.md), Release inputs from [025](./025-intlify-release-assembly-and-deployment-design.md), and conformance and measurement rules from [026](./026-intlify-conformance-and-measurement-design.md). A capability-checked target-native engine may fulfill the same logical responsibilities without using this Runtime.
+This document defines the high-level architecture of one reference physical Runtime for Intlify. It implements the product direction in [000](../000-intlify-overview-design.md) by consuming the logical execution specification from [023](./023-intlify-localization-execution-specification-design.md), target artifacts and admission rules from [024](./024-intlify-target-profile-and-export-design.md), Release inputs from [025](./025-intlify-release-assembly-and-deployment-design.md), and conformance and measurement rules from [026](./026-intlify-conformance-and-measurement-design.md). A capability-checked target-native engine may fulfill the same logical responsibilities without using this Runtime.
 
 Documents 023–026 are the normative authorities for shared behavior. This document owns only the reference physical split among the Runtime Engine, locale-bound Localizer, artifact loader and caches, MF2 Runtime Core integration, and host bindings. If a reference implementation choice here conflicts with an admitted shared specification, the shared specification prevails.
 
@@ -758,7 +758,7 @@ No dormant field, package, wire tag, error code, or command name is reserved mer
 
 | Document | Relationship |
 | --- | --- |
-| [000-intlify-overview-design.md](./000-intlify-overview-design.md) | Defines the product-wide source-first compiler, synchronization, Store/Release snapshot, target, and logical Localization Execution Layer. This document implements one reference physical Runtime within that architecture. |
+| [000-intlify-overview-design.md](../000-intlify-overview-design.md) | Defines the product-wide source-first compiler, synchronization, Store/Release snapshot, target, and logical Localization Execution Layer. This document implements one reference physical Runtime within that architecture. |
 | [001-ox-mf2-toolchain-foundation.md](./001-ox-mf2-toolchain-foundation.md) | Parser, semantic foundation, binding philosophy, and future runtime/compiler direction. This document adds the runtime-side ownership split without changing parser specifications. |
 | [003-ox-mf2-phase-2-binary-ast-snapshot-design.md](./003-ox-mf2-phase-2-binary-ast-snapshot-design.md) | Lossless syntax transport. A Runtime IR or Locale Capsule is a separate artifact and does not repurpose the Binary AST snapshot. |
 | [004-ox-mf2-phase-2-language-bindings-design.md](./004-ox-mf2-phase-2-language-bindings-design.md) | Binding precedent for Rust-owned behavior and stable N-API/WASM/C-facing values. Runtime bindings require their own result and lifetime specifications. |
@@ -773,5 +773,5 @@ No dormant field, package, wire tag, error code, or command name is reserved mer
 | [026-intlify-conformance-and-measurement-design.md](./026-intlify-conformance-and-measurement-design.md) | Normatively owns conformance fixtures and common measurement categories used to verify and compare this reference Runtime. |
 | [036-intlify-resource-migration-and-compatibility-design.md](./036-intlify-resource-migration-and-compatibility-design.md) | Decides whether current ESM accessors and legacy key/catalog adapters remain public compatibility surfaces. This document does not pre-commit that decision. |
 | [appendix-ox-mf2-error-code.md](./appendix-ox-mf2-error-code.md) | Existing public error namespace registry. Runtime codes are added only with the detailed owning specification. |
-| [../refers/message-format-wg/spec/README.md](../refers/message-format-wg/spec/README.md) | Primary MF2 syntax, data-model, resolution, selection, formatting, fallback-value, markup, and bidi semantic reference. |
-| [../refers/proposal-intl-messageformat/README.md](../refers/proposal-intl-messageformat/README.md) | Tracked ECMAScript application API and parts-shape input; not yet the frozen Intlify API specification. |
+| [../refers/message-format-wg/spec/README.md](https://github.com/unicode-org/message-format-wg/blob/d115a614079678850aac8b52742360e888b8f027/spec/README.md) | Primary MF2 syntax, data-model, resolution, selection, formatting, fallback-value, markup, and bidi semantic reference. |
+| [../refers/proposal-intl-messageformat/README.md](https://github.com/tc39/proposal-intl-messageformat/blob/101996c4c5f6c718045922e20930f302d7c2a803/README.md) | Tracked ECMAScript application API and parts-shape input; not yet the frozen Intlify API specification. |

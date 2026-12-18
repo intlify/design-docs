@@ -344,7 +344,7 @@ This document does not claim those formats, hosts, or consumers are already impl
 
 ## Relationship to Other Documents
 
-- [000](./000-intlify-overview-design.md#localization-synchronization-and-governance-workflows) defines explicit supply and governance separation; this document narrows synchronization to the finite local profile.
+- [000](../000-intlify-overview-design.md#localization-synchronization-and-governance-workflows) defines explicit supply and governance separation; this document narrows synchronization to the finite local profile.
 - [020](./020-intlify-requirement-planning-and-linking-design.md) supplies complete requirements and later consumes selections; synchronization observations never become fields in that plan.
 - [021](./021-intlify-translation-store-and-governance-design.md#read-handoffs-to-synchronization-linking-and-publication) supplies the Store facts and owns actual candidate validation/governance/publication.
 - [028](./028-intlify-javascript-web-vertical-slice-design.md#design-overview) supplies the three-request integration and the later real localized browser execution goal.

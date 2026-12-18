@@ -101,7 +101,7 @@ Production adoption follows [015's consumer input boundaries](./015-intlify-proj
 | 5. Replan and link | Recompute or fully validate the current planning basis, then verify source/direct localized definitions against one pinned Store snapshot | A previous plan or newly returned candidate is not build authority |
 | 6. Freeze bundle handoff | Record one selection per requirement, all logical placements, exact reference associations, evidence, and diagnostics | 024 generates outputs; 025 assembles and publishes the Release |
 
-Conceptual `plan_requirements` performs steps 1–3. Conceptual `link_outputs` consumes the current planning basis, its checked plan, and the additional link inputs for steps 5–6. These are the two operations introduced by [000](./000-intlify-overview-design.md#localization-synchronization-and-governance-workflows), not reserved public API names.
+Conceptual `plan_requirements` performs steps 1–3. Conceptual `link_outputs` consumes the current planning basis, its checked plan, and the additional link inputs for steps 5–6. These are the two operations introduced by [000](../000-intlify-overview-design.md#localization-synchronization-and-governance-workflows), not reserved public API names.
 
 ## Group, Root, and Delivery Admission
 
@@ -351,7 +351,7 @@ The following owner-specification adoption and implementation tasks remain neces
 
 ## Relationship to Other Documents and Existing Foundations
 
-- [000](./000-intlify-overview-design.md#deterministic-build-link-and-export-area) owns the source-first two-operation architecture, one-group transactions, selection semantics, and separation from Release/execution.
+- [000](../000-intlify-overview-design.md#deterministic-build-link-and-export-area) owns the source-first two-operation architecture, one-group transactions, selection semantics, and separation from Release/execution.
 - [015](./015-intlify-project-profile-and-locale-policy-design.md#consumer-input-boundaries), [016](./016-intlify-source-authoring-and-intent-identity-design.md#source-evidence-and-consumer-handoff), and [019](./019-intlify-project-graph-query-and-incremental-design.md#completeness-and-consumer-handoff) supply the checked facts and complete local input; this document adds final planning and selection/placement rules.
 - [021](./021-intlify-translation-store-and-governance-design.md) and [022](./022-intlify-provider-and-localization-sync-design.md) own the Store/governance and explicit supply work consumed around the two operations. [028](./028-intlify-javascript-web-vertical-slice-design.md#design-overview) supplies their minimum integration case.
-- [014](./014-ox-mf2-message-linker-design.md) and the existing [delivery graph](../crates/intlify_linker/src/graph.rs) provide bounded graph-admission and ordering techniques. Existing [bundle plans](../crates/intlify_linker/src/plan.rs) demonstrate retained selected definitions, but their catalog-key/resource domains and per-unit/per-locale plan model are not this group-scoped source-first specification. Reuse helpers only with independent tests for the adopted 020 rules.
+- [014](./014-ox-mf2-message-linker-design.md) and the existing [delivery graph](https://github.com/intlify/intlify/blob/b998cd0c55c2e18cccb5ae81f7ffa74986c54b6e/crates/intlify_linker/src/graph.rs) provide bounded graph-admission and ordering techniques. Existing [bundle plans](https://github.com/intlify/intlify/blob/b998cd0c55c2e18cccb5ae81f7ffa74986c54b6e/crates/intlify_linker/src/plan.rs) demonstrate retained selected definitions, but their catalog-key/resource domains and per-unit/per-locale plan model are not this group-scoped source-first specification. Reuse helpers only with independent tests for the adopted 020 rules.

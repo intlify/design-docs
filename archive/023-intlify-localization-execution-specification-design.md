@@ -461,7 +461,7 @@ This is a minimum owner specification, not an implementation-completion claim. E
 
 ## Relationship to Other Documents
 
-- [000](./000-intlify-overview-design.md#language-and-target-strategy) defines shared semantics with different physical engines; this minimum does not choose one universal Runtime implementation.
+- [000](../000-intlify-overview-design.md#language-and-target-strategy) defines shared semantics with different physical engines; this minimum does not choose one universal Runtime implementation.
 - [016](./016-intlify-source-authoring-and-intent-identity-design.md#parameter-object-rules) owns authoring names and expression-evaluation evidence; 023 assigns runtime value and formatting meaning to the supported subset.
 - [028](./028-intlify-javascript-web-vertical-slice-design.md#minimum-scenario) fixes the finite Web goal; its readable output examples are complemented by exact isolation-aware observations here.
 - [027](./027-intlify-reference-runtime-design.md#formatting-output) consumes these normative behaviors; its broader physical architecture remains available for later profiles.
