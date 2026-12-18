@@ -25,180 +25,6 @@ This document does not describe the current state of the implementation, a roadm
 
 No dormant field, package, command, API, wire tag, or format name is reserved merely by appearing as a candidate in this overview.
 
-## Product Statement
-
-> **Localization, Compiled.**
->
-> **The Source-First Localization Compiler**
->
-> Write messages naturally in your application. Compile validated localization across web, mobile, and native systems—without hand-maintained catalogs.
-
-Intlify is not an application framework and does not own application rendering, routing, state management, or deployment. It is a composable, compiler-based localization toolchain with conforming execution integrations for host languages, build systems, UI frameworks, localization services, and existing Translation Management Systems.
-
-“Without hand-maintained catalogs” describes the application authoring model. It does not mean that requested-locale messages are never stored. Intlify replaces catalogs as the developer-maintained source of application messages with compiler-managed localization artifacts and validated releases.
-
-The initial product scope is application- and library-owned, user-facing messages: static UI, accessibility text, explicit headless messages, MF2 interpolation and selection, and locale-aware formatting inside those messages. It is not a general engine for locale-dependent routing, input parsing, collation, regional business rules, remote content, or localized non-message media.
-
-“Validated localization” describes localization selected and accepted for Release Assembly after the applicable deterministic checks, project policies, approval gates, and target-capability checks. It is not the name of an intermediate artifact state: a technically valid candidate may be stored before it satisfies approval policy. The phrase does not claim that a compiler can prove linguistic, cultural, legal, or product correctness.
-
-## Purpose
-
-Traditional i18n application development usually has this shape:
-
-```text
-application code
-  -> developer-authored message key
-  -> manually maintained locale catalogs
-  -> runtime key lookup and fallback
-  -> parse and format
-```
-
-This model was reasonable when people translated and maintained every catalog entry directly. It also made message identity, translation storage, and runtime lookup the same developer-visible concept.
-
-In an AI-agent and automation-friendly workflow, those concerns no longer need to be coupled. Application developers should be able to author the source-locale UI naturally. Localization Providers, TMS integrations, machine translation, AI, rules, and humans can all supply requested-locale candidates through one checked workflow. A compiler can then resolve the finite localization requirements of the application, validate them, and generate target-specific code and immutable locale artifacts.
-
-The intended model is:
-
-```text
-application-owned source messages
-  -> statically discovered Message Intents and references
-  -> explicit localization synchronization and governance
-  -> technically valid localized candidates and governance decisions
-  -> reachability, requested-locale, message-locale-fallback, and delivery linking
-  -> generated application bindings and requested-locale artifacts
-  -> validated, immutable Release
-  -> release-bound, locale-scoped target execution with the reproducibility its locale services declare
-```
-
-The resulting system keeps translation generation and remote services out of production rendering while removing hand-maintained keys and catalogs from the normal source-first application workflow. Target execution remains driven by admitted artifacts even when the physical engine is implemented through a platform-native service.
-
-## Problem Statement
-
-### Authoring indirection
-
-Message keys make application code describe storage locations rather than user-facing communication.
-
-```ts
-t('checkout.actions.pay')
-```
-
-The source text, parameter specification, UI usage, and requested-locale translations live elsewhere. Reviewers cannot understand the rendered UI from the application change alone, and a rename or refactor may require coordinated edits across code, catalogs, types, tests, and TMS state.
-
-### Catalog maintenance
-
-Hand-maintained catalogs accumulate stale entries, missing translations, duplicate meanings, inconsistent placeholders, and orphaned keys. Extraction and synchronization become recurring application-development tasks rather than compiler work.
-
-### Late failure
-
-Missing messages, invalid message locale fallback, incompatible arguments, unsupported functions, and malformed translated syntax are often discovered only when a particular locale and route execute in production.
-
-### Runtime over-responsibility
-
-A conventional `t()` path may combine mutable locale state, catalog lookup, key fallback, loading, parsing, formatting, and error policy. This makes request-safe SSR, deterministic behavior, static optimization, and target-native output harder.
-
-### Tool fragmentation
-
-Extractors, formatters, linters, editors, TMS clients, build plugins, and AI coding agents often parse or infer the same message semantics independently. Their results drift because they do not share one parser, semantic model, artifact identity, or diagnostic specification.
-
-### Delivery inefficiency
-
-Applications frequently ship more messages, locales, and feature resources than a runtime path can reach. Dynamic catalogs prevent the build from proving completeness or pruning unreachable localization data.
-
-### Uncontrolled automation
-
-Calling an AI, MT service, or TMS implicitly during each build makes output depend on network availability, credentials, provider revisions, model behavior, and unreviewed candidates. The application build is no longer deterministic or reliably offline.
-
-## Core Thesis
-
-Intlify treats application localization as compilation.
-
-A localizable message is not primarily a developer-authored storage key. It is a statically discoverable communication requirement with:
-
-- source-locale MF2;
-- parameter and selector specifications;
-- source and UI evidence;
-- stable compiler-owned identity and revision;
-- locale, policy, glossary, review, and delivery requirements; and
-- references from application or library code.
-
-The toolchain resolves user-facing configuration into one language-neutral project configuration and turns reachable requirements and admitted source-locale or localized message definitions into target-specific application code, immutable Store snapshots, and immutable Releases. Host-language values are lowered through a shared parameter and value specification before a conforming localization execution layer evaluates the selected message.
-
-This changes where responsibilities live:
-
-| Concern | Traditional application responsibility | Compiler-based Intlify responsibility |
-| --- | --- | --- |
-| Message authoring | Choose a key and update a source catalog | Write source-locale UI or explicitly declare message semantics |
-| Message identity | Developer-maintained string key | Generated, versioned identity and checked handle |
-| Translation supply | Manually edit locale files | Provider, TMS, MT, AI, rule, or human adapter |
-| Validation | Partial build checks or runtime errors | Shared MF2, parameter, policy, coverage, and target checks |
-| Selection | Runtime key and locale-fallback search | Store-pinned candidate selection plus link-time reachability, message locale fallback, and delivery planning |
-| Delivery | Catalog-oriented bundles | Target- and delivery-unit-specific artifacts |
-| Target execution | Lookup, message locale fallback, parse, and format | Admit generated artifacts and evaluate an already selected message through a conforming engine |
-
-This is not `t()` renamed to `intent()`.
-
-- `t()` is normally a runtime lookup operation over developer-authored identity.
-- `intent()` is a candidate explicit authoring marker consumed by a producer at compile time.
-- Simple, statically understandable UI text may require neither API.
-- The compiler lowers all supported authoring forms to checked target-specific references: a runtime-backed target may retain a Message Handle and runtime call, while an ahead-of-time target may emit a native resource reference or generated direct code.
-- The exact authoring syntax may differ across JavaScript, Vue, Swift, Kotlin, Rust, and other producers.
-
-## Goals
-
-- Let developers author ordinary static UI messages in source without maintaining message keys or source catalogs.
-- Provide explicit, statically discoverable authoring for interpolation, selectors, reusable messages, headless messages, and advanced MF2.
-- Use Unicode MessageFormat 2 as the message syntax and semantic foundation instead of defining an Intlify-specific message language.
-- Make source discovery predictable: automatically compile only known UI surfaces and diagnose unsupported or ambiguous cases.
-- Provide an explicit, statically discoverable way to mark intentionally non-localizable UI text without guessing from its content.
-- Keep the shared compiler core independent of host-language ASTs and target-platform resource formats.
-- Integrate AI, MT, TMS, rule-based, and human localization through provider-neutral interfaces and specifications.
-- Separate remote synchronization from deterministic, offline-capable application builds.
-- Validate syntax, parameters, policy, provenance, approval, coverage, message locale fallback, reachability, and target capability before publication.
-- Publish each Translation Store snapshot atomically, and publish each Release atomically within its repository, so that builds and target execution never observe partial or mixed revisions.
-- Make invalidation content-addressed, incremental, and explainable instead of rerunning all localization work after every edit.
-- Generate only the messages, locale data, functions, and execution components required by the final application, its delivery units, and admitted target capabilities.
-- For each reachable Message Intent revision and requested locale, emit exactly one admitted definition or report a blocking failure; target-specific wording is represented as a distinct Intent rather than an implicit target variant.
-- Compose application and library Message Intents and references before the final application performs requirement planning and linking.
-- Keep migration and compatibility decisions separate so that existing resource-oriented specifications do not constrain the source-first core.
-- Provide structured compiler and semantic queries that can be reused by the CLI, editors, LSP adapters, build tools, and AI coding agents.
-- Keep browser locale state application-scoped and server locale state request-scoped.
-- Support Web, SSR, workers, iOS, Android, native applications, system languages, libraries, and CLIs without requiring one physical execution engine everywhere.
-- Keep untrusted localization data non-executable and confine credentials, network access, approval, selection, publication, and deployment powers to explicitly authorized stages and actors.
-
-## Non-Goals
-
-- Translating arbitrary runtime strings, user-generated content, logs, protocol values, or remote content automatically.
-- Calling a Localization Provider, TMS, AI model, or machine-translation service from production formatting.
-- Claiming that localized resources, translation storage, provenance, or human review disappear.
-- Inferring localization semantics from every human-readable string in a general-purpose programming language.
-- Making an AI model the source of truth for parsing, identity, validation, linking, approval, code generation, or runtime behavior.
-- Deciding whether current key- and catalog-authoring workflows remain permanent public compatibility surfaces.
-- Making JavaScript, Vue, one bundler, one UI framework, one Provider, or one TMS part of the language-neutral core.
-- Moving host-language parsing, framework lifecycle, locale negotiation, application routing, or UI rendering into the MF2 Runtime Core.
-- Providing general locale-aware routing, input parsing, collation, regional business rules, remote-content translation, or non-message media localization in the initial message-localization core.
-- Freezing every artifact schema and public API in this overview.
-
-## Expected Outcomes
-
-The architecture succeeds when:
-
-- **O1 — Natural source authoring:** a developer can add ordinary static UI text without creating a message key or editing locale catalogs.
-- **O2 — Explicit power when needed:** advanced, parameterized, reusable, or headless messages have a predictable MF2-based authoring path.
-- **O3 — Provider-neutral supply:** requested-locale messages can come from AI, MT, TMS, rules, or humans without changing compiler or execution specifications.
-- **O4 — Governed localization:** stored, selectable, and selected message states are distinct from Release-assembled, publication-admitted, deployment-activated, and execution-admitted Release states; every selected definition is validated, traceable, and approved according to pinned policy; every publication records the exact revocation view it checked; and later revocation remains traceable to affected publications without rewriting historical snapshots, publication records, or deployed Releases.
-- **O5 — Offline, artifact-driven delivery:** normal builds and production formatting work from pinned artifacts without Provider or TMS network access.
-- **O6 — Early, explainable failure:** every applicable statically knowable missing, stale, invalid, unapproved, unresolved, fallback-dependent, or unsupported state in the current build closure is diagnosed before Release Assembly completes with its dependency cause; Store-wide historical and unselected state is available through explicit audit, while publication-view changes, deployment corruption, mixed releases, and unchecked external calls fail explicitly at their earliest publication, activation, admission, or execution point.
-- **O7 — Finite delivery:** only reachable messages, requested locales, and required delivery units are emitted.
-- **O8 — Scoped locale state:** every target binds locale to an explicit application, request, task, scene, view tree, job, operation, or equivalent host-owned scope and never depends on process-global mutable locale state.
-- **O9 — Shared tooling semantics:** editors and AI-agent tools query the same semantics, evidence, and findings as the compiler.
-- **O10 — Source-first integrity:** reuse and compatibility work remains isolated from source-first interfaces and artifact specifications.
-- **O11 — Cross-platform meaning:** Web, mobile, and native targets use the same language-neutral semantic, value, function, shared-artifact, and logical execution specifications while target-specific output formats, bindings, locale-service adapters, and conforming physical engines may differ. Common execution invariants hold everywhere; exact locale-dependent results are reproducible under compatible pinned locale services, while platform-managed locale services permit only their declared variation and cannot weaken the render equivalence required of targets that hydrate together.
-- **O12 — Consistent releases:** generated bindings, locale outputs, manifests, specifications, and the runtime or native resource formats they need, for targets released together, are assembled into one Release and kept version-consistent during coupled execution, including any requirement that hydrated output be equivalent.
-- **O13 — Library composition:** application and transitive library Message Intents and references compose before the final application derives localization requirements, linking, and release policy.
-- **O14 — Incremental operation:** source, policy, locale, target, and dependency changes invalidate only affected work and are explainable through typed dependency edges.
-- **O15 — Proportionate execution footprint:** emitted localization data, locale services, functions, and execution components are proportional to reachable messages, requested locales, delivery units, and required target capabilities, with measurable size and execution costs.
-- **O16 — Bounded trust and authority:** untrusted inputs, credentials, candidate supply, approval, selection, publication, build, deployment, and execution remain in explicit least-authority boundaries with verifiable provenance and no implicit trust expansion.
-
 ## Product Design Principles
 
 Intlify compiles application localization: developers write messages in application source, and a compiler turns them, together with validated localization, into target-specific code and immutable Releases. The principles below hold for every part of it.
@@ -382,6 +208,180 @@ Each principle has a name, a statement, a rationale, and implications. The key w
 - Credential boundaries are purpose-specific, and production execution artifacts hold no Provider, TMS, or governance credentials.
 - Localized MF2 can select only admitted functions and never supplies implementation code, and translated markup stays inert until an allowlisted target adapter projects it.
 - The details are in [Security, Trust, and Reproducibility](#security-trust-and-reproducibility) and [Operations Kept Apart](#operations-kept-apart).
+
+## Product Statement
+
+> **Localization, Compiled.**
+>
+> **The Source-First Localization Compiler**
+>
+> Write messages naturally in your application. Compile validated localization across web, mobile, and native systems—without hand-maintained catalogs.
+
+Intlify is not an application framework and does not own application rendering, routing, state management, or deployment. It is a composable, compiler-based localization toolchain with conforming execution integrations for host languages, build systems, UI frameworks, localization services, and existing Translation Management Systems.
+
+“Without hand-maintained catalogs” describes the application authoring model. It does not mean that requested-locale messages are never stored. Intlify replaces catalogs as the developer-maintained source of application messages with compiler-managed localization artifacts and validated releases.
+
+The initial product scope is application- and library-owned, user-facing messages: static UI, accessibility text, explicit headless messages, MF2 interpolation and selection, and locale-aware formatting inside those messages. It is not a general engine for locale-dependent routing, input parsing, collation, regional business rules, remote content, or localized non-message media.
+
+“Validated localization” describes localization selected and accepted for Release Assembly after the applicable deterministic checks, project policies, approval gates, and target-capability checks. It is not the name of an intermediate artifact state: a technically valid candidate may be stored before it satisfies approval policy. The phrase does not claim that a compiler can prove linguistic, cultural, legal, or product correctness.
+
+## Purpose
+
+Traditional i18n application development usually has this shape:
+
+```text
+application code
+  -> developer-authored message key
+  -> manually maintained locale catalogs
+  -> runtime key lookup and fallback
+  -> parse and format
+```
+
+This model was reasonable when people translated and maintained every catalog entry directly. It also made message identity, translation storage, and runtime lookup the same developer-visible concept.
+
+In an AI-agent and automation-friendly workflow, those concerns no longer need to be coupled. Application developers should be able to author the source-locale UI naturally. Localization Providers, TMS integrations, machine translation, AI, rules, and humans can all supply requested-locale candidates through one checked workflow. A compiler can then resolve the finite localization requirements of the application, validate them, and generate target-specific code and immutable locale artifacts.
+
+The intended model is:
+
+```text
+application-owned source messages
+  -> statically discovered Message Intents and references
+  -> explicit localization synchronization and governance
+  -> technically valid localized candidates and governance decisions
+  -> reachability, requested-locale, message-locale-fallback, and delivery linking
+  -> generated application bindings and requested-locale artifacts
+  -> validated, immutable Release
+  -> release-bound, locale-scoped target execution with the reproducibility its locale services declare
+```
+
+The resulting system keeps translation generation and remote services out of production rendering while removing hand-maintained keys and catalogs from the normal source-first application workflow. Target execution remains driven by admitted artifacts even when the physical engine is implemented through a platform-native service.
+
+## Problem Statement
+
+### Authoring indirection
+
+Message keys make application code describe storage locations rather than user-facing communication.
+
+```ts
+t('checkout.actions.pay')
+```
+
+The source text, parameter specification, UI usage, and requested-locale translations live elsewhere. Reviewers cannot understand the rendered UI from the application change alone, and a rename or refactor may require coordinated edits across code, catalogs, types, tests, and TMS state.
+
+### Catalog maintenance
+
+Hand-maintained catalogs accumulate stale entries, missing translations, duplicate meanings, inconsistent placeholders, and orphaned keys. Extraction and synchronization become recurring application-development tasks rather than compiler work.
+
+### Late failure
+
+Missing messages, invalid message locale fallback, incompatible arguments, unsupported functions, and malformed translated syntax are often discovered only when a particular locale and route execute in production.
+
+### Runtime over-responsibility
+
+A conventional `t()` path may combine mutable locale state, catalog lookup, key fallback, loading, parsing, formatting, and error policy. This makes request-safe SSR, deterministic behavior, static optimization, and target-native output harder.
+
+### Tool fragmentation
+
+Extractors, formatters, linters, editors, TMS clients, build plugins, and AI coding agents often parse or infer the same message semantics independently. Their results drift because they do not share one parser, semantic model, artifact identity, or diagnostic specification.
+
+### Delivery inefficiency
+
+Applications frequently ship more messages, locales, and feature resources than a runtime path can reach. Dynamic catalogs prevent the build from proving completeness or pruning unreachable localization data.
+
+### Uncontrolled automation
+
+Calling an AI, MT service, or TMS implicitly during each build makes output depend on network availability, credentials, provider revisions, model behavior, and unreviewed candidates. The application build is no longer deterministic or reliably offline.
+
+## Core Thesis
+
+Intlify treats application localization as compilation.
+
+A localizable message is not primarily a developer-authored storage key. It is a statically discoverable communication requirement with:
+
+- source-locale MF2;
+- parameter and selector specifications;
+- source and UI evidence;
+- stable compiler-owned identity and revision;
+- locale, policy, glossary, review, and delivery requirements; and
+- references from application or library code.
+
+The toolchain resolves user-facing configuration into one language-neutral project configuration and turns reachable requirements and admitted source-locale or localized message definitions into target-specific application code, immutable Store snapshots, and immutable Releases. Host-language values are lowered through a shared parameter and value specification before a conforming localization execution layer evaluates the selected message.
+
+This changes where responsibilities live:
+
+| Concern | Traditional application responsibility | Compiler-based Intlify responsibility |
+| --- | --- | --- |
+| Message authoring | Choose a key and update a source catalog | Write source-locale UI or explicitly declare message semantics |
+| Message identity | Developer-maintained string key | Generated, versioned identity and checked handle |
+| Translation supply | Manually edit locale files | Provider, TMS, MT, AI, rule, or human adapter |
+| Validation | Partial build checks or runtime errors | Shared MF2, parameter, policy, coverage, and target checks |
+| Selection | Runtime key and locale-fallback search | Store-pinned candidate selection plus link-time reachability, message locale fallback, and delivery planning |
+| Delivery | Catalog-oriented bundles | Target- and delivery-unit-specific artifacts |
+| Target execution | Lookup, message locale fallback, parse, and format | Admit generated artifacts and evaluate an already selected message through a conforming engine |
+
+This is not `t()` renamed to `intent()`.
+
+- `t()` is normally a runtime lookup operation over developer-authored identity.
+- `intent()` is a candidate explicit authoring marker consumed by a producer at compile time.
+- Simple, statically understandable UI text may require neither API.
+- The compiler lowers all supported authoring forms to checked target-specific references: a runtime-backed target may retain a Message Handle and runtime call, while an ahead-of-time target may emit a native resource reference or generated direct code.
+- The exact authoring syntax may differ across JavaScript, Vue, Swift, Kotlin, Rust, and other producers.
+
+## Goals
+
+- Let developers author ordinary static UI messages in source without maintaining message keys or source catalogs.
+- Provide explicit, statically discoverable authoring for interpolation, selectors, reusable messages, headless messages, and advanced MF2.
+- Use Unicode MessageFormat 2 as the message syntax and semantic foundation instead of defining an Intlify-specific message language.
+- Make source discovery predictable: automatically compile only known UI surfaces and diagnose unsupported or ambiguous cases.
+- Provide an explicit, statically discoverable way to mark intentionally non-localizable UI text without guessing from its content.
+- Keep the shared compiler core independent of host-language ASTs and target-platform resource formats.
+- Integrate AI, MT, TMS, rule-based, and human localization through provider-neutral interfaces and specifications.
+- Separate remote synchronization from deterministic, offline-capable application builds.
+- Validate syntax, parameters, policy, provenance, approval, coverage, message locale fallback, reachability, and target capability before publication.
+- Publish each Translation Store snapshot atomically, and publish each Release atomically within its repository, so that builds and target execution never observe partial or mixed revisions.
+- Make invalidation content-addressed, incremental, and explainable instead of rerunning all localization work after every edit.
+- Generate only the messages, locale data, functions, and execution components required by the final application, its delivery units, and admitted target capabilities.
+- For each reachable Message Intent revision and requested locale, emit exactly one admitted definition or report a blocking failure; target-specific wording is represented as a distinct Intent rather than an implicit target variant.
+- Compose application and library Message Intents and references before the final application performs requirement planning and linking.
+- Keep migration and compatibility decisions separate so that existing resource-oriented specifications do not constrain the source-first core.
+- Provide structured compiler and semantic queries that can be reused by the CLI, editors, LSP adapters, build tools, and AI coding agents.
+- Keep browser locale state application-scoped and server locale state request-scoped.
+- Support Web, SSR, workers, iOS, Android, native applications, system languages, libraries, and CLIs without requiring one physical execution engine everywhere.
+- Keep untrusted localization data non-executable and confine credentials, network access, approval, selection, publication, and deployment powers to explicitly authorized stages and actors.
+
+## Non-Goals
+
+- Translating arbitrary runtime strings, user-generated content, logs, protocol values, or remote content automatically.
+- Calling a Localization Provider, TMS, AI model, or machine-translation service from production formatting.
+- Claiming that localized resources, translation storage, provenance, or human review disappear.
+- Inferring localization semantics from every human-readable string in a general-purpose programming language.
+- Making an AI model the source of truth for parsing, identity, validation, linking, approval, code generation, or runtime behavior.
+- Deciding whether current key- and catalog-authoring workflows remain permanent public compatibility surfaces.
+- Making JavaScript, Vue, one bundler, one UI framework, one Provider, or one TMS part of the language-neutral core.
+- Moving host-language parsing, framework lifecycle, locale negotiation, application routing, or UI rendering into the MF2 Runtime Core.
+- Providing general locale-aware routing, input parsing, collation, regional business rules, remote-content translation, or non-message media localization in the initial message-localization core.
+- Freezing every artifact schema and public API in this overview.
+
+## Expected Outcomes
+
+The architecture succeeds when:
+
+- **O1 — Natural source authoring:** a developer can add ordinary static UI text without creating a message key or editing locale catalogs.
+- **O2 — Explicit power when needed:** advanced, parameterized, reusable, or headless messages have a predictable MF2-based authoring path.
+- **O3 — Provider-neutral supply:** requested-locale messages can come from AI, MT, TMS, rules, or humans without changing compiler or execution specifications.
+- **O4 — Governed localization:** stored, selectable, and selected message states are distinct from Release-assembled, publication-admitted, deployment-activated, and execution-admitted Release states; every selected definition is validated, traceable, and approved according to pinned policy; every publication records the exact revocation view it checked; and later revocation remains traceable to affected publications without rewriting historical snapshots, publication records, or deployed Releases.
+- **O5 — Offline, artifact-driven delivery:** normal builds and production formatting work from pinned artifacts without Provider or TMS network access.
+- **O6 — Early, explainable failure:** every applicable statically knowable missing, stale, invalid, unapproved, unresolved, fallback-dependent, or unsupported state in the current build closure is diagnosed before Release Assembly completes with its dependency cause; Store-wide historical and unselected state is available through explicit audit, while publication-view changes, deployment corruption, mixed releases, and unchecked external calls fail explicitly at their earliest publication, activation, admission, or execution point.
+- **O7 — Finite delivery:** only reachable messages, requested locales, and required delivery units are emitted.
+- **O8 — Scoped locale state:** every target binds locale to an explicit application, request, task, scene, view tree, job, operation, or equivalent host-owned scope and never depends on process-global mutable locale state.
+- **O9 — Shared tooling semantics:** editors and AI-agent tools query the same semantics, evidence, and findings as the compiler.
+- **O10 — Source-first integrity:** reuse and compatibility work remains isolated from source-first interfaces and artifact specifications.
+- **O11 — Cross-platform meaning:** Web, mobile, and native targets use the same language-neutral semantic, value, function, shared-artifact, and logical execution specifications while target-specific output formats, bindings, locale-service adapters, and conforming physical engines may differ. Common execution invariants hold everywhere; exact locale-dependent results are reproducible under compatible pinned locale services, while platform-managed locale services permit only their declared variation and cannot weaken the render equivalence required of targets that hydrate together.
+- **O12 — Consistent releases:** generated bindings, locale outputs, manifests, specifications, and the runtime or native resource formats they need, for targets released together, are assembled into one Release and kept version-consistent during coupled execution, including any requirement that hydrated output be equivalent.
+- **O13 — Library composition:** application and transitive library Message Intents and references compose before the final application derives localization requirements, linking, and release policy.
+- **O14 — Incremental operation:** source, policy, locale, target, and dependency changes invalidate only affected work and are explainable through typed dependency edges.
+- **O15 — Proportionate execution footprint:** emitted localization data, locale services, functions, and execution components are proportional to reachable messages, requested locales, delivery units, and required target capabilities, with measurable size and execution costs.
+- **O16 — Bounded trust and authority:** untrusted inputs, credentials, candidate supply, approval, selection, publication, build, deployment, and execution remain in explicit least-authority boundaries with verifiable provenance and no implicit trust expansion.
 
 ## Terminology
 
@@ -988,8 +988,6 @@ The final application composes direct and transitive library Intents and referen
 Localized candidates from a library are supply, not an additional Store. They become authoritative for a build only after an explicit import or synchronization validates them, applies application trust and governance, and publishes them into the application's pinned Store snapshot. A deterministic build never searches a package and the Translation Store as competing localization authorities.
 
 Package and Intent identity prevent collisions when several versions of a library coexist, and each library Intent keeps its own source locale. The final application admits supported specification versions and never silently rewrites incompatible semantics. The initial final-application compilation closes over a build-known, static application and library graph; admitting modules unknown at build time is a separate, later decision.
-
-
 
 ## Operations Kept Apart
 
