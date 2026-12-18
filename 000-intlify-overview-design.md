@@ -36,7 +36,7 @@ No dormant field, package, command, API, wire tag, or format name is reserved me
 
 ## Product Design Principles
 
-Intlify compiles application localization: developers write messages in application source, and a compiler turns them, together with validated localization, into target-specific code and immutable Releases. The principles below hold for every part of it.
+Intlify compiles application localization: developers write messages in application source, and the [Locale Compiler](#compiler-pipeline-interpretation) turns them, together with validated localization, into target-specific code and immutable Releases. Intlify is built around the Locale Compiler: explicit synchronization and governance supply its inputs, and Release publication, deployment, and localized execution consume its output. The principles below hold for every part of Intlify.
 
 Each principle has a name, a statement, a rationale, and implications. The key words MUST, MUST NOT, SHOULD, and MAY in a statement are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. The rest of this document uses ordinary language.
 
