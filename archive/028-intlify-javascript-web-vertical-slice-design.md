@@ -8,7 +8,7 @@ The application writes ordinary static DOM text or explicit `intent()` / `mf2` m
 
 ![The minimum local Web integration connects source analysis, explicit localization supply, deterministic build and Release Assembly, then compares Runtime-backed and ahead-of-time execution](./assets/028-intlify-javascript-web-minimum-integration.svg)
 
-The initial scenario is one application-owned JavaScript module, standard DOM `textContent`, source locale `en`, requested locales `en` and `ja`, and literal text plus string interpolation. It supplies a bounded Web-path acceptance target for 016 Phase 5. It does not claim that every feature in 016 Phases 1–5 or the complete I1 roadmap is implemented. In particular, the fixture-library composition and broader workflows required by [000](./000-intlify-overview-design.md#i1-javascriptweb-vertical-slice) remain follow-up work.
+The initial scenario is one application-owned JavaScript module, standard DOM `textContent`, source locale `en`, requested locales `en` and `ja`, and literal text plus string interpolation. It supplies a bounded Web-path acceptance target for 016 Phase 5. It does not claim that every feature in 016 Phases 1–5 or the complete I1 roadmap is implemented. In particular, the fixture-library composition and broader workflows required by [000](../000-intlify-overview-design.md#i1-javascriptweb-vertical-slice) remain follow-up work.
 
 ## Goals
 
@@ -296,7 +296,7 @@ These decisions define this initial integration scope; they do not change upstre
 
 ## Relationship to Other Documents
 
-- [000](./000-intlify-overview-design.md#detailed-design-traceability) assigns the complete I1 integration scope; this document defines its initial application-only slice.
+- [000](../000-intlify-overview-design.md#detailed-design-traceability) assigns the complete I1 integration scope; this document defines its initial application-only slice.
 - [016](./016-intlify-source-authoring-and-intent-identity-design.md#implementation-phasing) supplies the authoring/identity phases whose local handoff and Phase 5 Web evidence are exercised here.
 - [017](./017-intlify-shared-artifact-and-version-admission-design.md#adoption-in-the-016-implementation) supplies the existing minimum authoring formats and owns separately adopted artifact extensions.
 - [023](./023-intlify-localization-execution-specification-design.md), [024](./024-intlify-target-profile-and-export-design.md), [025](./025-intlify-release-assembly-and-deployment-design.md), and [027](./027-intlify-reference-runtime-design.md) supply execution meaning, generated target/Release compatibility, and the reference physical execution path, not Web-specific substitutes.

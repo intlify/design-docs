@@ -1,0 +1,15 @@
+# typos spell-checker configuration.
+#
+# https://github.com/crate-ci/typos
+
+[default]
+# A Resolver Construction Identity is a base64url digest, not a word, and a
+# Measurement Case identity is a hexadecimal one.
+extend-ignore-re = [
+  "rci0_[A-Za-z0-9_-]+",
+  "mc0_[0-9a-f]{64}"
+]
+
+[default.extend-words]
+# Paired benchmark schedules use A/B ordering such as AB, BA, and ABBA.
+BA = "BA"

@@ -365,7 +365,7 @@ This design is a minimum owner specification, not a claim that those consumers o
 
 ## Relationship to Other Documents
 
-- [000](./000-intlify-overview-design.md#localization-provider-and-tms-integration) defines Store/governance responsibilities and immutable publication semantics; this document narrows them to a local implementation profile.
+- [000](../000-intlify-overview-design.md#localization-provider-and-tms-integration) defines Store/governance responsibilities and immutable publication semantics; this document narrows them to a local implementation profile.
 - [020](./020-intlify-requirement-planning-and-linking-design.md#source-definitions-and-localized-selection) consumes the exact source and localized selection evidence defined here; it neither supplies nor chooses candidates.
 - [028](./028-intlify-javascript-web-vertical-slice-design.md#design-overview) supplies the finite three-candidate/two-locale integration and subsequent real execution tests.
 - [026](./026-intlify-conformance-and-measurement-design.md#adoption-and-verification-requirements) supplies applicable correctness, evidence, measurement, and optional-profiling requirements; there is no separate 026 implementation phase to finish first.
