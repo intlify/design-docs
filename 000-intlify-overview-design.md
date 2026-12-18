@@ -25,6 +25,15 @@ This document does not describe the current state of the implementation, a roadm
 
 No dormant field, package, command, API, wire tag, or format name is reserved merely by appearing as a candidate in this overview.
 
+### Readers
+
+| Reader | What they need from this document | Where to read |
+| --- | --- | --- |
+| People and coding agents who implement Intlify | What every implementation keeps, and which area owns what | [Product Design Principles](#product-design-principles), [Architecture](#architecture), [Ownership by Architectural Area](#ownership-by-architectural-area) |
+| People who integrate Intlify with a host language, a framework, a build tool, or a platform | Where host-specific work ends and shared work begins, and which guarantees execution keeps | [Authoring Model](#authoring-model), [Localization Execution Model Summary](#localization-execution-model-summary), [Language and Target Strategy](#language-and-target-strategy) |
+| People who supply, review, and govern translations | Who may do what to a translation, and when it is used | [Localization Provider and TMS Integration](#localization-provider-and-tms-integration), [Release Assembly and Deployment](#release-assembly-and-deployment), [Security, Trust, and Reproducibility](#security-trust-and-reproducibility) |
+| Application and library developers who use Intlify | What they write, what they no longer maintain, and how failures reach them | [Product Statement](#product-statement), [Authoring Model](#authoring-model), [Failure and Diagnostic Model](#failure-and-diagnostic-model), [Library and Final-Application Composition](#library-and-final-application-composition) |
+
 ## Product Design Principles
 
 Intlify compiles application localization: developers write messages in application source, and a compiler turns them, together with validated localization, into target-specific code and immutable Releases. The principles below hold for every part of it.
