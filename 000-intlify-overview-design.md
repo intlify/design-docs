@@ -392,6 +392,23 @@ The architecture succeeds when:
 - **O15 — Proportionate execution footprint:** emitted localization data, locale services, functions, and execution components are proportional to reachable messages, requested locales, delivery units, and required target capabilities, with measurable size and execution costs.
 - **O16 — Bounded trust and authority:** untrusted inputs, credentials, candidate supply, approval, selection, publication, build, deployment, and execution remain in explicit least-authority boundaries with verifiable provenance and no implicit trust expansion.
 
+## Constraints
+
+Some things are decided outside Intlify. The design takes them as given, and each one shapes a part of it.
+
+| Decided outside Intlify | What follows for Intlify |
+| --- | --- |
+| Unicode MessageFormat 2 defines message syntax and message semantics. | Intlify defines no message language of its own and follows the specification through one shared implementation ([P4](#p4-mf2-is-the-message-language)). |
+| Each host language, UI framework, and build system owns its syntax, evaluation order, lifecycle, and configuration format. | Host-specific Producers and Lowering Backends adapt to each host, and shared stages read only host-neutral artifacts and one resolved project configuration ([P7](#p7-language-neutral-core-producer-specific-authoring), [Project Configuration](#project-configuration)). |
+| Platforms differ in the locale services and resource formats they offer, and some platforms manage their locale data themselves. | A target declares its locale services as pinned or platform-managed, and an exporter either selects a representation that preserves the required behavior or reports the unsupported feature ([Language and Target Strategy](#language-and-target-strategy)). |
+| Translations are produced outside Intlify, by AI, machine translation, a TMS, rules, or people. Their output is possibly non-deterministic and is treated as untrusted. | Candidates enter only through explicit synchronization, are validated before they are stored, and are used only after governance selects them ([P5](#p5-synchronize-explicitly-build-and-execute-from-admitted-artifacts), [P6](#p6-providers-propose-intlify-validates-and-policy-approves), [P14](#p14-bounded-trust-and-least-authority)). |
+| A compiler cannot prove linguistic, cultural, legal, or product correctness. | Review and approval stay with people and organizations where policy requires them ([Localization Provider and TMS Integration](#localization-provider-and-tms-integration)). |
+| Actor identity and authorization belong to the surrounding development, CI, TMS, or organizational system. | Intlify consumes them and does not become an identity provider ([Localization Provider and TMS Integration](#localization-provider-and-tms-integration)). |
+| The artifact repository, CDN, application store, and deployment orchestrator belong to the project. | Intlify publishes immutable Releases into a configured repository. Activation, withdrawal, rollback, and garbage collection remain with the host deployment system, and no distributed transaction spans the Store, the build, publication, and deployment ([Release Assembly and Deployment](#release-assembly-and-deployment)). |
+| Production may run offline or from a package, and an offline or packaged client cannot be revoked without an update. | Execution uses only the outputs of one admitted Release, and removing revoked content takes a replacement Release or a withdrawal by the deployment system ([P10](#p10-immutable-snapshots-make-publication-explicit), [P13](#p13-bounded-artifact-driven-execution)). |
+| The application, framework, HTTP layer, or platform obtains the locale preferences of a user or a request. | Intlify receives a requested locale, or negotiates one from the preferences it is given, and binds it to a scope that the host owns ([Localization Execution Model Summary](#localization-execution-model-summary)). |
+| A library cannot know the final application's requested locales, policies, targets, or delivery topology. | A library publishes its Message Intents and references, and the final application derives the localization requirements ([Library and Final-Application Composition](#library-and-final-application-composition)). |
+
 ## Terminology
 
 | Term | Meaning |
